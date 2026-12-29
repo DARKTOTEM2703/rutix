@@ -1,0 +1,40 @@
+# Reemplaza PROYECTO, REGION, BUCKET y DOMINIO. Se aplica con: gcloud run services replace
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: rutix
+  annotations:
+    run.googleapis.com/maxScale: "2" # tope de gasto
+spec:
+  template:
+    metadata:
+      annotations:
+        run.googleapis.com/execution-environment: gen2
+        run.googleapis.com/container-dependencies: '{"web":["api"]}'
+    spec:
+      serviceAccountName: rutix@PROYECTO.iam.gserviceaccount.com
+      containerConcurrency: 40
+      containers:
+        - name: web
+          image: REGION-docker.pkg.dev/PROYECTO/rutix/web
+          ports: [{ containerPort: 3000 }]
+          resources: { limits: { cpu: "1", memory: 512Mi } }
+        - name: api
+          image: REGION-docker.pkg.dev/PROYECTO/rutix/api
+          resources: { limits: { cpu: "1", memory: 512Mi } }
+          startupProbe:
+            httpGet: { path: /up, port: 8000 }
+            periodSeconds: 2
+            failureThreshold: 30
+          volumeMounts:
+            - { name: secretos, mountPath: /secretos }
+            - { name: archivos, mountPath: /app/storage/app/private }
+      volumes:
+        - name: secretos
+          secret:
+            secretName: rutix-env
+            items: [{ key: "1", path: .env }]
+        - name: archivos
+          csi:
+            driver: gcsfuse.run.googleapis.com
+            volumeAttributes: { bucketName: BUCKET, mountOptions: "uid=1000,gid=1000" }
