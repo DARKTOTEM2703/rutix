@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Origen público de la interfaz; se usa en correos y retornos de pago.
+    'frontend_url' => rtrim((string) env('FRONTEND_URL', 'http://localhost:3000'), '/'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

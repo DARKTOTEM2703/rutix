@@ -39,8 +39,8 @@ try {
             'tracking_number' => $tracking_number,
             'envio_id' => $envio_id
         ],
-        'success_url' => 'http://localhost/Programacion-de-formulario-con-BD/php/payment_success.php?session_id={CHECKOUT_SESSION_ID}',
-        'cancel_url' => 'http://localhost/Programacion-de-formulario-con-BD/php/payment_cancel.php',
+        'success_url' => 'http://localhost/gestion-envios/legado/php/payment_success.php?session_id={CHECKOUT_SESSION_ID}',
+        'cancel_url' => 'http://localhost/gestion-envios/legado/php/payment_cancel.php',
     ]);
 
     echo json_encode(['success' => true, 'payment_url' => $session->url]);

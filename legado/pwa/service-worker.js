@@ -4,19 +4,19 @@ const CACHE_NAME = "rutix-transportes-v1";
 // Archivos a cachear para funcionamiento offline
 const urlsToCache = [
   // Rutas de la aplicación
-  "/Programacion-de-formulario-con-BD/pwa/",
-  "/Programacion-de-formulario-con-BD/pwa/login.php",
-  "/Programacion-de-formulario-con-BD/pwa/dashboard.php",
-  "/Programacion-de-formulario-con-BD/pwa/escanear.php",
-  "/Programacion-de-formulario-con-BD/pwa/mapa.php",
-  "/Programacion-de-formulario-con-BD/pwa/perfil.php",
-  "/Programacion-de-formulario-con-BD/pwa/offline.html",
+  "/gestion-envios/legado/pwa/",
+  "/gestion-envios/legado/pwa/login.php",
+  "/gestion-envios/legado/pwa/dashboard.php",
+  "/gestion-envios/legado/pwa/escanear.php",
+  "/gestion-envios/legado/pwa/mapa.php",
+  "/gestion-envios/legado/pwa/perfil.php",
+  "/gestion-envios/legado/pwa/offline.html",
 
   // Recursos estáticos
-  "/Programacion-de-formulario-con-BD/pwa/assets/css/mobile.css",
-  "/Programacion-de-formulario-con-BD/pwa/assets/css/offline.css",
-  "/Programacion-de-formulario-con-BD/pwa/assets/icons/logo.png",
-  "/Programacion-de-formulario-con-BD/pwa/pwa-init.js",
+  "/gestion-envios/legado/pwa/assets/css/mobile.css",
+  "/gestion-envios/legado/pwa/assets/css/offline.css",
+  "/gestion-envios/legado/pwa/assets/icons/logo.png",
+  "/gestion-envios/legado/pwa/pwa-init.js",
 
   // CDN recursos externos (estos pueden fallar si cambian o no están disponibles)
   "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
@@ -69,7 +69,7 @@ self.addEventListener("fetch", (event) => {
           // Si el recurso no está en caché y es una navegación, mostrar página offline
           if (event.request.mode === "navigate") {
             return caches.match(
-              "/Programacion-de-formulario-con-BD/pwa/offline.html"
+              "/gestion-envios/legado/pwa/offline.html"
             );
           }
 

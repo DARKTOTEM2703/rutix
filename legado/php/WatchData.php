@@ -1,4 +1,4 @@
-<!-- filepath: c:\xampp\htdocs\Programacion de formulario con BD\WatchData.php -->
+<!-- filepath: c:\xampp\htdocs\gestion-envios/legado\WatchData.php -->
 <?php
 session_start();
 include '../components/db_connection.php';

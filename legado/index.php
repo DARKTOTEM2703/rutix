@@ -1,4 +1,4 @@
-<!-- filepath: c:\xampp\htdocs\Programacion-de-formulario-con-BD\index.php -->
+<!-- filepath: c:\xampp\htdocs\gestion-envios/legado\index.php -->
 <!DOCTYPE html>
 <html lang="es">
 

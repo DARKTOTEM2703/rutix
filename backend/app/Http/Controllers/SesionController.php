@@ -3,53 +3,68 @@
 namespace App\Http\Controllers;
 
 use App\Enums\EstadoCuenta;
-use Illuminate\Http\RedirectResponse;
+use App\Http\Resources\UsuarioResource;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
 class SesionController extends Controller
 {
-    private const INTENTOS = 5;
-
-    public function create(): View
+    /** También entrega la cookie XSRF-TOKEN que la interfaz necesita para escribir. */
+    public function show(Request $request): JsonResponse
     {
-        return view('auth.entrar');
+        $usuario = $request->user();
+
+        return response()->json([
+            'usuario' => $usuario ? new UsuarioResource($usuario->loadMissing('repartidor')) : null,
+            'google' => (bool) config('services.google.client_id'),
+        ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): UsuarioResource
     {
         $datos = $request->validate(['email' => ['required', 'email'], 'password' => ['required', 'string']]);
         $email = Str::lower($datos['email']);
-        $clave = 'login:'.$email.'|'.$request->ip();
+        // [máximo, segundos]. El tope por cuenta no depende de la IP, que podría venir falsificada.
+        $limites = [
+            "login:{$email}|{$request->ip()}" => [5, 60],
+            "login-ip:{$request->ip()}" => [30, 60],
+            "login-cuenta:{$email}" => [20, 900],
+        ];
 
-        if (RateLimiter::tooManyAttempts($clave, self::INTENTOS)) {
-            throw ValidationException::withMessages([
-                'email' => 'Demasiados intentos. Espera '.RateLimiter::availableIn($clave).' segundos.',
-            ])->status(429);
+        foreach ($limites as $clave => [$maximo]) {
+            if (RateLimiter::tooManyAttempts($clave, $maximo)) {
+                throw ValidationException::withMessages([
+                    'email' => 'Demasiados intentos. Espera '.RateLimiter::availableIn($clave).' segundos.',
+                ])->status(429);
+            }
         }
 
         if (! Auth::attempt(['email' => $email, 'password' => $datos['password'], 'estado' => EstadoCuenta::Activo->value])) {
-            RateLimiter::hit($clave);
+            foreach ($limites as $clave => [, $segundos]) {
+                RateLimiter::hit($clave, $segundos);
+            }
             // Mismo mensaje exista o no la cuenta.
             throw ValidationException::withMessages(['email' => 'Correo o contraseña incorrectos.']);
         }
 
-        RateLimiter::clear($clave);
+        RateLimiter::clear("login:{$email}|{$request->ip()}");
+        RateLimiter::clear("login-cuenta:{$email}");
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'));
+        return new UsuarioResource($request->user()->load('repartidor'));
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request): Response
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('inicio');
+        return response()->noContent();
     }
 }

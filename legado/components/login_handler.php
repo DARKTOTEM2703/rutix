@@ -1,4 +1,4 @@
-<!-- filepath: c:\xampp\htdocs\Programacion de formulario con BD\components\login_handler.php -->
+<!-- filepath: c:\xampp\htdocs\gestion-envios/legado\components\login_handler.php -->
 <?php
 session_start();
 require_once 'db_connection.php';

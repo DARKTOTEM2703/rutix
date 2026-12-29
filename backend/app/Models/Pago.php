@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $monto_centavos
  * @property int $envio_id
  */
-#[Fillable(['sesion_externa', 'monto_centavos', 'moneda'])]
+#[Fillable(['sesion_externa', 'monto_centavos', 'moneda', 'metodo', 'referencia'])]
 class Pago extends Model
 {
     protected $table = 'pagos';

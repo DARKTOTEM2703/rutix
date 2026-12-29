@@ -10,6 +10,7 @@ use App\Notifications\EnvioActualizado;
 use App\Notifications\PinDeEntrega;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -26,7 +27,7 @@ class EnvioTest extends TestCase
 
     public function test_el_servidor_calcula_el_costo_e_ignora_el_del_navegador(): void
     {
-        $this->actingAs($this->usuario())->post('/envios', [...$this->datos(), 'costo_centavos' => 1, 'estado_pago' => 'pagado', 'asegurado' => 1, 'urgente' => 1])->assertSessionHasNoErrors();
+        $this->actingAs($this->usuario())->postJson('/api/envios', [...$this->datos(), 'costo_centavos' => 1, 'estado_pago' => 'pagado', 'asegurado' => 1, 'urgente' => 1])->assertCreated();
         $e = Envio::query()->sole();
         // (50 + 100*10 + 2*5*1.2 + 1000*0.05) * 1.25
         $this->assertSame(139000, $e->costo_centavos);
@@ -37,38 +38,37 @@ class EnvioTest extends TestCase
     public function test_sin_distancia_usa_la_tarifa_simple(): void
     {
         $this->distancia(null);
-        $this->actingAs($this->usuario())->post('/envios', $this->datos());
-        $this->assertSame(8600, Envio::query()->sole()->costo_centavos);
-        $this->post('/envios/cotizar', $this->datos())->assertSessionHas('cotizacion', '$86.00 MXN (tarifa sin distancia)');
-        $this->get('/envios/nuevo')->assertOk()->assertSee('$86.00 MXN');
+        $this->actingAs($this->usuario())->postJson('/api/envios/cotizar', $this->datos())->assertOk()->assertExactJson(['costo_centavos' => 8600, 'distancia_km' => null]);
+        $this->assertSame(0, Envio::query()->count());
     }
 
     public function test_rechaza_php_disfrazado_de_imagen_y_guarda_en_privado(): void
     {
         Storage::fake('local');
+        $json = ['Accept' => 'application/json'];
         $falso = UploadedFile::fake()->createWithContent('foto.php', '<?php echo 1;')->mimeType('image/png');
-        $this->actingAs($this->usuario())->post('/envios', [...$this->datos(), 'imagen' => $falso])->assertSessionHasErrors('imagen');
+        $this->actingAs($this->usuario())->post('/api/envios', [...$this->datos(), 'imagen' => $falso], $json)->assertJsonValidationErrors('imagen');
         $this->assertSame(0, Envio::query()->count());
 
-        $this->post('/envios', [...$this->datos(), 'imagen' => UploadedFile::fake()->image('a.png')])->assertSessionHasNoErrors();
+        $this->post('/api/envios', [...$this->datos(), 'imagen' => UploadedFile::fake()->image('a.png')], $json)->assertCreated();
         $e = Envio::query()->sole();
         Storage::disk('local')->assertExists($e->imagen);
-        $this->get("/envios/{$e->numero_rastreo}/imagen")->assertOk();
-        $this->actingAs($this->usuario())->get("/envios/{$e->numero_rastreo}/imagen")->assertForbidden();
+        $this->get("/api/envios/{$e->numero_rastreo}/imagen")->assertOk();
+        $this->actingAs($this->usuario())->get("/api/envios/{$e->numero_rastreo}/imagen")->assertForbidden();
     }
 
     public function test_cada_quien_ve_solo_lo_suyo(): void
     {
         $e = Envio::factory()->create();
-        $ajeno = $this->usuario();
-        $this->actingAs($ajeno)->get("/envios/{$e->numero_rastreo}")->assertForbidden();
-        $this->get('/envios')->assertDontSee($e->numero_rastreo);
-        $this->actingAs($e->cliente)->get("/envios/{$e->numero_rastreo}")->assertOk();
+        $this->actingAs($this->usuario())->getJson("/api/envios/{$e->numero_rastreo}")->assertForbidden();
+        $this->getJson('/api/envios')->assertJsonPath('meta.total', 0);
+        $this->actingAs($e->cliente)->getJson("/api/envios/{$e->numero_rastreo}")->assertOk()->assertJsonPath('acciones.pagar', true)->assertJsonPath('acciones.estados', []);
 
         // La lista y la policy deben coincidir para todos los roles.
         foreach (Rol::cases() as $rol) {
             $u = $this->usuario($rol);
             $this->assertSame($u->can('view', $e), Envio::query()->visiblesPara($u)->whereKey($e->id)->exists(), $rol->name);
+            $this->actingAs($u)->getJson('/api/panel')->assertOk();
         }
     }
 
@@ -77,18 +77,18 @@ class EnvioTest extends TestCase
         Notification::fake();
         $e = Envio::factory()->create();
         [$admin, $bodega, $rep] = [$this->usuario(Rol::Administrador), $this->usuario(Rol::Bodeguista), $this->usuario(Rol::Repartidor)];
-        $url = "/envios/{$e->numero_rastreo}";
-        $mover = fn (User $u, EstadoEnvio $s) => $this->actingAs($u)->post("$url/estado", ['estado' => $s->value]);
+        $url = "/api/envios/{$e->numero_rastreo}";
+        $mover = fn (User $u, EstadoEnvio $s) => $this->actingAs($u)->postJson("$url/estado", ['estado' => $s->value]);
 
-        $mover($bodega, EstadoEnvio::RecibidoBodega)->assertSessionHasNoErrors();
+        $mover($bodega, EstadoEnvio::RecibidoBodega)->assertNoContent();
         $mover($rep, EstadoEnvio::CargadoCamion)->assertForbidden();
-        $mover($bodega, EstadoEnvio::CargadoCamion)->assertSessionHasNoErrors();
+        $mover($bodega, EstadoEnvio::CargadoCamion)->assertNoContent();
         $mover($rep, EstadoEnvio::EnTransito)->assertForbidden();
-        $this->actingAs($admin)->post("$url/repartidor", ['repartidor_id' => $rep->id])->assertSessionHasNoErrors();
-        $mover($rep, EstadoEnvio::EnTransito)->assertSessionHasNoErrors();
+        $this->actingAs($admin)->postJson("$url/repartidor", ['repartidor_id' => $rep->id])->assertNoContent();
+        $mover($rep, EstadoEnvio::EnTransito)->assertNoContent();
         $this->putJson("$url/ubicacion", ['lat' => 20.9, 'lng' => -89.6])->assertNoContent();
-        $mover($rep, EstadoEnvio::EnRuta)->assertSessionHasNoErrors();
-        $this->get($url)->assertOk()->assertSee('Confirmar entrega');
+        $mover($rep, EstadoEnvio::EnRuta)->assertNoContent();
+        $this->getJson($url)->assertOk()->assertJsonPath('acciones.entregar', true)->assertJsonMissingPath('data.pin_hash');
 
         $pin = '';
         Notification::assertSentOnDemand(PinDeEntrega::class, function (PinDeEntrega $n, array $c, AnonymousNotifiable $a) use (&$pin, $e) {
@@ -96,40 +96,50 @@ class EnvioTest extends TestCase
 
             return $a->routes['mail'] === $e->contacto_email;
         });
-        $this->post("$url/entrega", ['pin' => $pin === '000000' ? '111111' : '000000'])->assertSessionHasErrors('operacion');
+        $this->postJson("$url/entrega", ['pin' => $pin === '000000' ? '111111' : '000000'])->assertStatus(422);
         $this->assertSame(1, $e->refresh()->pin_intentos);
-        $this->post("$url/entrega", ['pin' => $pin])->assertSessionHasNoErrors();
+        $this->postJson("$url/entrega", ['pin' => $pin])->assertNoContent();
         $this->assertSame(EstadoEnvio::Entregado, $e->refresh()->estado);
         $this->assertNull($e->pin_hash);
         Notification::assertSentTo($e->cliente, EnvioActualizado::class);
+    }
+
+    public function test_avisos_en_la_aplicacion(): void
+    {
+        $e = Envio::factory()->create();
+        $this->actingAs($this->usuario(Rol::Bodeguista))->postJson("/api/envios/{$e->numero_rastreo}/estado", ['estado' => 'recibido_bodega'])->assertNoContent();
+        $this->getJson('/api/avisos')->assertJsonPath('sin_leer', 0);
+        $this->actingAs($e->cliente)->getJson('/api/avisos')->assertJsonPath('sin_leer', 1)->assertJsonPath('avisos.0.numero', $e->numero_rastreo);
+        $this->postJson('/api/avisos/leer')->assertNoContent();
+        $this->getJson('/api/avisos')->assertJsonPath('sin_leer', 0);
     }
 
     public function test_bloquea_el_pin_y_nadie_marca_entregado_sin_el(): void
     {
         $rep = $this->usuario(Rol::Repartidor);
         $e = Envio::factory()->create(['estado' => EstadoEnvio::EnRuta, 'repartidor_id' => $rep->id, 'pin_hash' => bcrypt('123456'), 'pin_intentos' => 5]);
-        $this->actingAs($rep)->post("/envios/{$e->numero_rastreo}/entrega", ['pin' => '123456'])->assertSessionHasErrors('operacion');
-        $this->actingAs($this->usuario(Rol::SuperAdmin))->post("/envios/{$e->numero_rastreo}/estado", ['estado' => 'entregado'])->assertSessionHasErrors('operacion');
+        $this->actingAs($rep)->postJson("/api/envios/{$e->numero_rastreo}/entrega", ['pin' => '123456'])->assertStatus(422);
+        $this->actingAs($this->usuario(Rol::SuperAdmin))->postJson("/api/envios/{$e->numero_rastreo}/estado", ['estado' => 'entregado'])->assertStatus(422);
         $this->assertSame(EstadoEnvio::EnRuta, $e->refresh()->estado);
     }
 
     public function test_transicion_invalida_y_ubicacion_ajena(): void
     {
         $e = Envio::factory()->create();
-        $this->actingAs($this->usuario(Rol::Administrador))->post("/envios/{$e->numero_rastreo}/estado", ['estado' => 'en_ruta'])->assertSessionHasErrors('operacion');
+        $this->actingAs($this->usuario(Rol::Administrador))->postJson("/api/envios/{$e->numero_rastreo}/estado", ['estado' => 'en_ruta'])->assertStatus(422);
         $this->assertSame(EstadoEnvio::Procesando, $e->refresh()->estado);
         $e->forceFill(['estado' => EstadoEnvio::EnTransito, 'repartidor_id' => $this->usuario(Rol::Repartidor)->id])->save();
-        $this->actingAs($this->usuario(Rol::Repartidor))->putJson("/envios/{$e->numero_rastreo}/ubicacion", ['lat' => 1, 'lng' => 1])->assertForbidden();
+        $this->actingAs($this->usuario(Rol::Repartidor))->putJson("/api/envios/{$e->numero_rastreo}/ubicacion", ['lat' => 1, 'lng' => 1])->assertForbidden();
     }
 
     public function test_rastreo_publico_sin_datos_personales(): void
     {
-        $e = Envio::factory()->create(['contacto_nombre' => 'Persona Privada', 'destino' => 'Domicilio secreto 123']);
+        $e = Envio::factory()->create();
         $e->registrarEvento(null, 'nota interna');
-        $this->get('/rastreo?numero='.strtolower($e->numero_rastreo))->assertOk()->assertSee('Procesando')
-            ->assertDontSee('Persona Privada')->assertDontSee('Domicilio secreto')->assertDontSee('nota interna');
-        $this->get('/rastreo?numero=NOEXISTE')->assertOk()->assertSee('No encontramos');
-        $this->get('/')->assertOk();
+        $r = $this->getJson('/api/rastreo/'.strtolower($e->numero_rastreo))->assertOk()->json();
+        $this->assertSame(['numero', 'estado', 'eventos'], array_keys($r));
+        $this->assertSame(['id', 'estado', 'fecha'], array_keys($r['eventos'][0]));
+        $this->getJson('/api/rastreo/NOEXISTE')->assertNotFound()->assertJsonPath('message', 'No encontramos ese número de rastreo.');
     }
 
     public function test_la_lista_no_genera_consultas_por_fila(): void
@@ -138,16 +148,16 @@ class EnvioTest extends TestCase
         Envio::factory()->count(3)->create();
         $contar = function () use ($admin): int {
             $n = 0;
-            \DB::listen(function () use (&$n) {
+            DB::listen(function () use (&$n) {
                 $n++;
             });
-            $this->actingAs($admin->fresh())->get('/envios')->assertOk();
+            $this->actingAs($admin->fresh())->getJson('/api/envios')->assertOk();
 
             return $n;
         };
         $pocas = $contar();
         Envio::factory()->count(15)->create();
         $this->assertLessThanOrEqual($pocas, $contar());
-        $this->get('/envios?buscar=%25&estado=procesando')->assertOk()->assertSee('0 envíos');
+        $this->getJson('/api/envios?buscar=%25&estado=procesando')->assertOk()->assertJsonPath('meta.total', 0);
     }
 }

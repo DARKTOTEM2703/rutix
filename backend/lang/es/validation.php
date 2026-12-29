@@ -11,6 +11,8 @@ return [
     'after_or_equal' => 'La fecha no puede ser anterior a hoy.',
     'confirmed' => 'La confirmación no coincide.',
     'unique' => 'Ese valor ya está registrado.',
+    'required_if' => 'El campo :attribute es obligatorio.',
+    'date_format' => 'El formato de :attribute no es válido.',
     'exists' => 'La opción elegida no existe.',
     'enum' => 'Elige una opción válida.',
     'in' => 'Elige una opción válida.',

@@ -3,23 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Enums\EstadoEnvio;
-use App\Enums\EstadoPago;
 use App\Models\Envio;
-use App\Models\Pago;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class PanelController extends Controller
 {
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request): JsonResponse
     {
         $conteos = Envio::query()->visiblesPara($request->user())
             ->toBase()->selectRaw('estado, count(*) as total')->groupBy('estado')->pluck('total', 'estado');
 
-        $ingresosMes = $request->user()->can('finanzas.ver_reportes')
-            ? (int) Pago::query()->where('estado', EstadoPago::Pagado)->where('pagado_en', '>=', now()->startOfMonth())->sum('monto_centavos')
-            : null;
-
-        return view('panel', ['conteos' => $conteos, 'estados' => EstadoEnvio::cases(), 'ingresosMes' => $ingresosMes]);
+        return response()->json(['estados' => array_map(fn (EstadoEnvio $e) => [
+            'clave' => $e->value, 'etiqueta' => $e->etiqueta(), 'total' => (int) ($conteos[$e->value] ?? 0),
+        ], EstadoEnvio::cases())]);
     }
 }

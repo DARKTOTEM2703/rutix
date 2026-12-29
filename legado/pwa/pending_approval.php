@@ -1,5 +1,5 @@
 <?php
-// filepath: c:\xampp\htdocs\Programacion-de-formulario-con-BD\pwa\pending_approval.php
+// filepath: c:\xampp\htdocs\gestion-envios/legado\pwa\pending_approval.php
 session_start();
 require_once '../components/db_connection.php';
 

@@ -29,7 +29,7 @@ class EnvioActualizado extends Notification implements ShouldQueue, ShouldQueueA
             ->subject("Envío {$this->rastreo}: {$this->estado->etiqueta()}")
             ->greeting('Hola')
             ->line("Tu envío {$this->rastreo} cambió a: {$this->estado->etiqueta()}.")
-            ->action('Ver envío', route('envios.show', $this->rastreo))
+            ->action('Ver envío', config('app.frontend_url')."/envios/{$this->rastreo}")
             ->salutation('Saludos');
     }
 

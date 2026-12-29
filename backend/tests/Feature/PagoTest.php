@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Contratos\PasarelaPago;
 use App\Enums\EstadoPago;
+use App\Enums\Rol;
 use App\Models\Envio;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -37,7 +38,7 @@ class PagoTest extends TestCase
     private function envioConPago(): Envio
     {
         $e = Envio::factory()->create();
-        $this->actingAs($e->cliente)->post("/envios/{$e->numero_rastreo}/pago", ['amount' => 1])->assertRedirect('https://checkout.stripe.com/prueba');
+        $this->actingAs($e->cliente)->postJson("/api/envios/{$e->numero_rastreo}/pago", ['amount' => 1])->assertOk()->assertJson(['url' => 'https://checkout.stripe.com/prueba']);
         $this->assertSame(25000, $e->pagos()->sole()->monto_centavos);
 
         return $e;
@@ -60,7 +61,7 @@ class PagoTest extends TestCase
         $this->webhook()->assertOk();
         $this->assertSame(EstadoPago::Pagado, $e->refresh()->estado_pago);
         $this->assertSame(1, $e->eventos()->where('nota', 'Pago recibido')->count());
-        $this->post("/envios/{$e->numero_rastreo}/pago")->assertSessionHasErrors('operacion');
+        $this->postJson("/api/envios/{$e->numero_rastreo}/pago")->assertStatus(422);
     }
 
     public function test_monto_moneda_o_estado_distintos_no_marcan_pagado(): void
@@ -75,6 +76,25 @@ class PagoTest extends TestCase
     public function test_solo_el_cliente_paga_su_envio(): void
     {
         $e = Envio::factory()->create();
-        $this->actingAs($this->usuario())->post("/envios/{$e->numero_rastreo}/pago")->assertForbidden();
+        $this->actingAs($this->usuario())->postJson("/api/envios/{$e->numero_rastreo}/pago")->assertForbidden();
+    }
+
+    public function test_cobro_manual_y_finanzas(): void
+    {
+        $e = Envio::factory()->create();
+        $url = "/api/envios/{$e->numero_rastreo}/cobro";
+        $this->actingAs($e->cliente)->postJson($url, ['metodo' => 'efectivo'])->assertForbidden();
+        $contador = $this->usuario(Rol::Contador);
+        $this->actingAs($contador)->postJson($url, ['metodo' => 'transferencia'])->assertJsonValidationErrors('referencia');
+        $this->postJson($url, ['metodo' => 'efectivo', 'monto' => 1])->assertNoContent();
+        $this->postJson($url, ['metodo' => 'efectivo'])->assertStatus(422);
+        $this->assertSame(EstadoPago::Pagado, $e->refresh()->estado_pago);
+
+        $hoy = now('America/Mexico_City');
+        $this->postJson('/api/finanzas', ['tipo' => 'egreso', 'concepto' => 'Gasolina', 'categoria' => 'Combustible', 'monto' => 100.5, 'fecha' => $hoy->toDateString()])->assertCreated();
+        $this->getJson('/api/finanzas')->assertOk()->assertJsonPath('resumen', ['envios' => 25000, 'otros_ingresos' => 0, 'gastos' => 10050, 'balance' => 14950]);
+        $this->getJson('/api/finanzas?mes='.$hoy->copy()->startOfMonth()->subMonth()->format('Y-m'))->assertJsonPath('resumen.balance', 0);
+        $this->actingAs($this->usuario(Rol::Bodeguista))->getJson('/api/finanzas')->assertForbidden();
+        $this->postJson('/api/finanzas', [])->assertForbidden();
     }
 }

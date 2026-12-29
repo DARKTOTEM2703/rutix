@@ -3,26 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Models\Envio;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
+use App\Models\EventoEnvio;
+use Illuminate\Http\JsonResponse;
 
-/** Público: muestra estados y fechas, nunca datos personales ni ubicación. */
+/** Público: estados y fechas, nunca datos personales ni ubicación. */
 class RastreoController extends Controller
 {
-    public function inicio(): View
+    public function __invoke(string $numero): JsonResponse
     {
-        return view('inicio');
-    }
-
-    public function show(Request $request): View
-    {
-        $numero = strtoupper(trim($request->validate(['numero' => ['required', 'string', 'max:20']])['numero']));
-        $envio = Envio::query()
-            ->select(['id', 'numero_rastreo', 'estado'])
+        $envio = Envio::query()->select(['id', 'numero_rastreo', 'estado'])
             ->with('eventos:id,envio_id,estado,created_at')
-            ->where('numero_rastreo', $numero)
-            ->first();
+            ->where('numero_rastreo', strtoupper($numero))->first();
+        abort_unless((bool) $envio, 404, 'No encontramos ese número de rastreo.');
 
-        return view('inicio', ['numero' => $numero, 'envio' => $envio]);
+        return response()->json([
+            'numero' => $envio->numero_rastreo,
+            'estado' => $envio->estado->etiqueta(),
+            'eventos' => $envio->eventos->map(fn (EventoEnvio $e) => ['id' => $e->id, 'estado' => $e->estado->etiqueta(), 'fecha' => $e->created_at->toIso8601String()]),
+        ]);
     }
 }

@@ -30,8 +30,8 @@ class PasarelaStripe implements PasarelaPago
                     'product_data' => ['name' => "Envío {$envio->numero_rastreo}"],
                 ],
             ]],
-            'success_url' => route('envios.show', $envio),
-            'cancel_url' => route('envios.show', $envio),
+            'success_url' => config('app.frontend_url')."/envios/{$envio->numero_rastreo}?pago=listo",
+            'cancel_url' => config('app.frontend_url')."/envios/{$envio->numero_rastreo}",
         ]);
 
         return ['id' => $sesion->id, 'url' => (string) $sesion->url];

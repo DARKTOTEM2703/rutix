@@ -1,43 +1,61 @@
 <?php
 
+use App\Http\Controllers\CuentaController;
 use App\Http\Controllers\EnvioController;
+use App\Http\Controllers\FinanzaController;
+use App\Http\Controllers\GoogleController;
+use App\Http\Controllers\NotificacionController;
 use App\Http\Controllers\OperacionEnvioController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\RastreoController;
-use App\Http\Controllers\RegistroController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [RastreoController::class, 'inicio'])->name('inicio');
-Route::get('rastreo', [RastreoController::class, 'show'])->middleware('throttle:rastreo')->name('rastreo');
 Route::post('webhooks/stripe', StripeWebhookController::class)->name('webhooks.stripe');
 
-Route::middleware('guest')->group(function () {
-    Route::get('entrar', [SesionController::class, 'create'])->name('login');
-    Route::post('entrar', [SesionController::class, 'store']);
-    Route::get('registro', [RegistroController::class, 'create'])->name('registro');
-    Route::post('registro', [RegistroController::class, 'store'])->middleware('throttle:registro');
-});
+// API de la interfaz. Usa el grupo `web` a propósito: sesión en cookie HttpOnly y protección CSRF,
+// sin tokens guardados en el navegador. Next.js la publica bajo su mismo dominio.
+Route::prefix('api')->middleware('throttle:api')->group(function () {
+    Route::get('sesion', [SesionController::class, 'show'])->name('sesion.ver');
+    Route::get('rastreo/{numero}', RastreoController::class)->where('numero', '[A-Za-z0-9-]{3,20}')->middleware('throttle:rastreo')->name('rastreo');
+    Route::get('correo/verificar/{id}/{hash}', [CuentaController::class, 'verificar'])->whereNumber('id')->middleware('signed:relative')->name('verification.verify');
 
-Route::middleware('auth')->group(function () {
-    Route::post('salir', [SesionController::class, 'destroy'])->name('logout');
-    Route::get('panel', PanelController::class)->name('dashboard');
+    Route::middleware('guest')->group(function () {
+        Route::post('sesion', [SesionController::class, 'store'])->name('login');
+        Route::post('registro', [CuentaController::class, 'registrar'])->middleware('throttle:registro')->name('registro');
+        Route::post('contrasena/olvidada', [CuentaController::class, 'olvidada'])->middleware('throttle:correo')->name('password.email');
+        Route::post('contrasena/restablecer', [CuentaController::class, 'restablecer'])->middleware('throttle:registro')->name('password.reset');
+        Route::get('auth/google', [GoogleController::class, 'redirigir'])->name('google');
+        Route::get('auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
+    });
 
-    Route::get('envios', [EnvioController::class, 'index'])->name('envios.index');
-    Route::get('envios/nuevo', [EnvioController::class, 'create'])->name('envios.create');
-    Route::post('envios', [EnvioController::class, 'store'])->middleware('throttle:cotizar')->name('envios.store');
-    Route::post('envios/cotizar', [EnvioController::class, 'cotizar'])->middleware('throttle:cotizar')->name('envios.cotizar');
-    Route::get('envios/{envio}', [EnvioController::class, 'show'])->name('envios.show');
-    Route::get('envios/{envio}/imagen', [EnvioController::class, 'imagen'])->name('envios.imagen');
+    Route::middleware('auth')->group(function () {
+        Route::delete('sesion', [SesionController::class, 'destroy']);
+        Route::post('correo/reenviar', [CuentaController::class, 'reenviarVerificacion'])->middleware('throttle:correo');
+        Route::get('panel', PanelController::class);
+        Route::get('avisos', [NotificacionController::class, 'index']);
+        Route::post('avisos/leer', [NotificacionController::class, 'leer']);
 
-    Route::post('envios/{envio}/pago', [OperacionEnvioController::class, 'pagar'])->name('envios.pagar');
-    Route::post('envios/{envio}/estado', [OperacionEnvioController::class, 'estado'])->name('envios.estado');
-    Route::post('envios/{envio}/repartidor', [OperacionEnvioController::class, 'asignar'])->name('envios.asignar');
-    Route::post('envios/{envio}/entrega', [OperacionEnvioController::class, 'entregar'])->name('envios.entregar');
-    Route::put('envios/{envio}/ubicacion', [OperacionEnvioController::class, 'ubicar'])->name('envios.ubicar');
+        Route::get('envios', [EnvioController::class, 'index']);
+        // Correo verificado: evita usar el sistema para mandar mensajes a terceros.
+        Route::middleware(['verified', 'throttle:cotizar'])->group(function () {
+            Route::post('envios', [EnvioController::class, 'store']);
+            Route::post('envios/cotizar', [EnvioController::class, 'cotizar']);
+        });
+        Route::get('envios/{envio}', [EnvioController::class, 'show']);
+        Route::get('envios/{envio}/imagen', [EnvioController::class, 'imagen']);
+        Route::post('envios/{envio}/pago', [OperacionEnvioController::class, 'pagar']);
+        Route::post('envios/{envio}/cobro', [OperacionEnvioController::class, 'cobrar']);
+        Route::post('envios/{envio}/estado', [OperacionEnvioController::class, 'estado']);
+        Route::post('envios/{envio}/repartidor', [OperacionEnvioController::class, 'asignar']);
+        Route::post('envios/{envio}/entrega', [OperacionEnvioController::class, 'entregar']);
+        Route::put('envios/{envio}/ubicacion', [OperacionEnvioController::class, 'ubicar']);
 
-    Route::get('usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
-    Route::post('usuarios/{usuario}/estado', [UsuarioController::class, 'estado'])->name('usuarios.estado');
+        Route::get('usuarios', [UsuarioController::class, 'index']);
+        Route::post('usuarios/{usuario}/estado', [UsuarioController::class, 'estado']);
+        Route::get('finanzas', [FinanzaController::class, 'index']);
+        Route::post('finanzas', [FinanzaController::class, 'store']);
+    });
 });

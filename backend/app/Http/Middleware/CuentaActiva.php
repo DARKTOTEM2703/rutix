@@ -18,7 +18,7 @@ class CuentaActiva
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors(['email' => 'La cuenta no está activa.']);
+            return response()->json(['message' => 'La cuenta no está activa.'], 401);
         }
 
         return $next($request);

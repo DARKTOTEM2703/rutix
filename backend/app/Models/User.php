@@ -6,6 +6,7 @@ use App\Enums\EstadoCuenta;
 use App\Enums\Rol as RolEnum;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -26,7 +27,7 @@ use Illuminate\Notifications\Notifiable;
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token', 'google_id'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -59,6 +60,17 @@ class User extends Authenticatable
         $this->loadMissing('rol.permisos');
 
         return (bool) $this->rol?->permisos->contains('clave', $clave);
+    }
+
+    /** @return list<string> */
+    public function permisos(): array
+    {
+        if ($this->esRol(RolEnum::SuperAdmin)) {
+            return array_values(Permiso::query()->orderBy('clave')->pluck('clave')->all());
+        }
+        $this->loadMissing('rol.permisos');
+
+        return array_values($this->rol?->permisos->pluck('clave')->sort()->values()->all() ?? []);
     }
 
     public function esRepartidorActivo(): bool

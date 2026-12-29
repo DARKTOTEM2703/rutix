@@ -1,6 +1,6 @@
-# Gestión de envíos
+# Backend
 
-Laravel 13, Eloquent y Postgres (Neon). Sustituye al PHP de la carpeta superior, que se conserva como referencia.
+API en Laravel 13, Eloquent y Postgres (Neon). La interfaz vive en `../frontend`.
 
 ## Arrancar
 
@@ -47,6 +47,19 @@ vendor/bin/phpstan analyse --memory-limit=1G
 vendor/bin/pint --test
 ```
 
-## Pendiente
+## Integraciones
 
-Recuperar contraseña, verificar correo, entrar con Google, registro de repartidores, escáner QR/PWA, gastos y facturas, y la landing. El CFDI queda fuera hasta contratar un PAC.
+Cada una se activa al llenar sus variables en `.env`:
+
+| Servicio | Variables | Configurar en el proveedor |
+|---|---|---|
+| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | URI de retorno: `{FRONTEND_URL}/api/auth/google/callback` |
+| Stripe | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Webhook: `{FRONTEND_URL}/webhooks/stripe`, evento `checkout.session.completed` |
+| LocationIQ | `LOCATIONIQ_API_KEY` | Sin clave se cobra la tarifa sin distancia |
+| Correo | `MAIL_*` | Con `MAIL_MAILER=log` los correos quedan en `storage/logs` |
+
+En producción, `TRUSTED_PROXIES` debe tener la IP del servidor de Next.js. Next.js no filtra `X-Forwarded-For`, así que el servidor de entrada debe **sobrescribirla** (nginx: `proxy_set_header X-Forwarded-For $remote_addr;`). Si no, los límites por IP se pueden evadir; el límite de acceso por cuenta sigue funcionando.
+
+## Fuera de alcance
+
+CFDI (requiere un PAC), reembolsos, y documentos o fotos de repartidores.

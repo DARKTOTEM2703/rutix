@@ -2,7 +2,7 @@
   "name": "RUTIX Tracking",
   "short_name": "RUTIX",
   "description": "Sistema de seguimiento de envíos RUTIX",
-  "start_url": "/Programacion-de-formulario-con-BD/pwa/escanear.php",
+  "start_url": "/gestion-envios/legado/pwa/escanear.php",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffe600",

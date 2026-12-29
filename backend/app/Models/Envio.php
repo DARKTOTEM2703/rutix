@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property TipoPaquete $tipo_paquete
  * @property int $costo_centavos
  * @property int $pin_intentos
+ * @property Carbon|null $fecha_entrega
  * @property Carbon $created_at
  */
 #[Fillable([

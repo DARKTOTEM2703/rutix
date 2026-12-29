@@ -12,7 +12,7 @@ class CabecerasSeguridad
     {
         $respuesta = $next($request);
         $respuesta->headers->add([
-            'Content-Security-Policy' => "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https://checkout.stripe.com",
+            'Content-Security-Policy' => "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => 'DENY',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',

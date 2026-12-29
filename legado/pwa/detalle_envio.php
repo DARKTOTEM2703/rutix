@@ -614,7 +614,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
     const marker = L.marker([0, 0]).addTo(map);
 
     function actualizarMapa() {
-        fetch('/Programacion-de-formulario-con-BD/api/obtener_ubicacion.php?envio_id=<?php echo $envio_id; ?>')
+        fetch('/gestion-envios/legado/api/obtener_ubicacion.php?envio_id=<?php echo $envio_id; ?>')
             .then(r => r.json())
             .then(data => {
                 if (data.lat && data.lng) {

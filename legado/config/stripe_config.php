@@ -1,5 +1,5 @@
 <?php
-// filepath: c:\xampp\htdocs\Programacion-de-formulario-con-BD\config\stripe_config.php
+// filepath: c:\xampp\htdocs\gestion-envios/legado\config\stripe_config.php
 require_once __DIR__ . '/load_env.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 

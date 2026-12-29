@@ -1,127 +1,87 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
-
+/* Colores tomados del logo. */
 :root {
-  /* Updated color tokens to match premium warehouse design brief */
-  --background: #ffffff;
-  --foreground: #475569;
-  --card: #ecfeff;
-  --card-foreground: #374151;
-  --popover: #ffffff;
-  --popover-foreground: #475569;
-  --primary: #164e63;
+  color-scheme: light dark;
+  --background: #f4f7fb;
+  --foreground: #14233a;
+  --card: #ffffff;
+  --primary: #00346e;
   --primary-foreground: #ffffff;
-  --secondary: #6366f1;
-  --secondary-foreground: #ffffff;
-  --muted: #f8fafc;
-  --muted-foreground: #374151;
-  --accent: #6366f1;
-  --accent-foreground: #ffffff;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --border: #d1d5db;
-  --input: #f8fafc;
-  --ring: rgba(100, 100, 100, 0.2);
-  --chart-1: #164e63;
-  --chart-2: #6366f1;
-  --chart-3: #10b981;
-  --chart-4: #f59e0b;
-  --chart-5: #ef4444;
-  --radius: 0.5rem;
-  --sidebar: #f8fafc;
-  --sidebar-foreground: #374151;
-  --sidebar-primary: #164e63;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #6366f1;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #d1d5db;
-  --sidebar-ring: rgba(100, 100, 100, 0.2);
+  --muted: #e8eef6;
+  --muted-foreground: #4b5c74;
+  --border: #d3dce8;
+  --control: #71819a;
+  --destructive: #b3261e;
+  --success: #17683b;
+  --ring: #2f74c0;
+  accent-color: var(--primary);
 }
 
-.dark {
-  /* Updated dark mode tokens for professional warehouse interface */
-  --background: #0f172a;
-  --foreground: #f1f5f9;
-  --card: #1e293b;
-  --card-foreground: #f1f5f9;
-  --popover: #1e293b;
-  --popover-foreground: #f1f5f9;
-  --primary: #0ea5e9;
-  --primary-foreground: #0f172a;
-  --secondary: #6366f1;
-  --secondary-foreground: #ffffff;
-  --muted: #334155;
-  --muted-foreground: #94a3b8;
-  --accent: #6366f1;
-  --accent-foreground: #ffffff;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --border: #334155;
-  --input: #334155;
-  --ring: rgba(100, 100, 100, 0.3);
-  --chart-1: #0ea5e9;
-  --chart-2: #6366f1;
-  --chart-3: #10b981;
-  --chart-4: #f59e0b;
-  --chart-5: #ef4444;
-  --sidebar: #1e293b;
-  --sidebar-foreground: #f1f5f9;
-  --sidebar-primary: #334155;
-  --sidebar-primary-foreground: #f1f5f9;
-  --sidebar-accent: #6366f1;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #334155;
-  --sidebar-ring: rgba(100, 100, 100, 0.3);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0c1523;
+    --foreground: #e7eef8;
+    --card: #142034;
+    --primary: #8dbbf0;
+    --primary-foreground: #06203f;
+    --muted: #1e2d45;
+    --muted-foreground: #a6b6cc;
+    --border: #2a3b56;
+    --control: #7f92ae;
+    --destructive: #ffb4ab;
+    --success: #8bd8a8;
+    --ring: #8dbbf0;
+  }
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
-  --color-input: var(--input);
+  --color-control: var(--control);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground; }
+  :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+  h1 { @apply text-2xl font-semibold tracking-tight text-balance; }
+  h2 { @apply text-lg font-semibold; }
+}
+
+@layer components {
+  .control {
+    @apply min-h-12 w-full rounded-md border border-control bg-card px-3 py-2 text-base;
   }
-  body {
-    @apply bg-background text-foreground;
+  .control[aria-invalid="true"], .control:user-invalid { @apply border-2 border-destructive; }
+  .tabla { container-type: inline-size; @apply overflow-auto rounded-lg border bg-card; }
+  .tabla table { @apply w-full text-left; }
+  .tabla caption { @apply px-4 py-3 text-left text-sm text-muted-foreground; }
+  .tabla thead { @apply bg-muted text-sm; }
+  .tabla th, .tabla td { @apply px-4 py-3; }
+  .tabla tbody tr { @apply border-t; }
+  .tabla tbody th { @apply font-medium; }
+
+  /* Según el ancho de la tabla, no de la ventana. */
+  @container (width < 640px) {
+    .tabla table, .tabla tbody, .tabla tr, .tabla th, .tabla td, .tabla caption { display: block; }
+    .tabla thead { display: none; }
+    .tabla tbody tr { padding-block: 0.5rem; }
+    .tabla th, .tabla td { padding-block: 0.25rem; }
+    .tabla td::before { content: attr(data-t) ": "; color: var(--muted-foreground); }
   }
+}
+
+@media print {
+  .no-imprimir { display: none !important; }
 }
