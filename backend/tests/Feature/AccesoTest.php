@@ -87,8 +87,9 @@ class AccesoTest extends TestCase
             ->assertCreated()->assertJsonPath('data.estado', 'pendiente');
         $u = User::query()->where('email', 'ana@example.com')->firstOrFail();
         $this->assertFalse($u->esRepartidorActivo());
-        $this->actingAs($this->usuario(Rol::Administrador))->postJson("/api/usuarios/{$u->id}/estado", ['estado' => 'activo'])->assertNoContent();
-        $this->assertTrue($u->fresh()->esRepartidorActivo());
+        // Sin expediente no se puede aprobar; el flujo completo está en ExpedienteTest.
+        $this->actingAs($this->usuario(Rol::Administrador))->postJson("/api/usuarios/{$u->id}/estado", ['estado' => 'activo'])->assertStatus(422);
+        $this->assertFalse($u->fresh()->esRepartidorActivo());
     }
 
     public function test_recupera_la_contrasena_sin_revelar_cuentas(): void

@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 /** Administración de cuentas de clientes y repartidores. */
 class UsuarioService
 {
+    public function __construct(private readonly ExpedienteService $expedientes) {}
+
     /**
      * @param  list<Rol>  $roles
      * @return LengthAwarePaginator<int, User>
@@ -21,9 +23,12 @@ class UsuarioService
             ->orderBy('name')->orderBy('id')->paginate(20);
     }
 
-    public function cambiarEstado(User $usuario, EstadoCuenta $estado): void
+    public function cambiarEstado(User $usuario, EstadoCuenta $estado, User $actor): void
     {
-        DB::transaction(function () use ($usuario, $estado) {
+        DB::transaction(function () use ($usuario, $estado, $actor) {
+            if ($estado === EstadoCuenta::Activo && $usuario->repartidor) {
+                $this->expedientes->aprobar($usuario->repartidor, $actor);
+            }
             $usuario->forceFill(['estado' => $estado])->save();
             $usuario->repartidor?->forceFill(['estado' => $estado])->save();
         });

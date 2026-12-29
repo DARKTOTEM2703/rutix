@@ -23,6 +23,9 @@ class OperacionEnvioService
         if (! $repartidor->esRepartidorActivo()) {
             throw new ReglaDeNegocio('El repartidor no está activo.');
         }
+        if ($repartidor->repartidor?->expediente?->licenciaVencida()) {
+            throw new ReglaDeNegocio('La licencia del repartidor está vencida.');
+        }
 
         DB::transaction(function () use ($envio, $repartidor, $actor) {
             $actual = Envio::query()->lockForUpdate()->findOrFail($envio->id);

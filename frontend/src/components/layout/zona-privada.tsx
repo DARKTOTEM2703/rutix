@@ -35,6 +35,7 @@ export function ZonaPrivada({ children }: { children: React.ReactNode }) {
     ["/envios", "Envíos", true],
     ["/envios/nuevo", "Nuevo envío", puede("envios.crear")],
     ["/escanear", "Escanear", puede("bodega.escanear") || puede("pwa.escanear")],
+    ["/expediente", "Mi expediente", usuario.rol === "Repartidor"],
     ["/cuentas", "Cuentas", puede("clientes.ver") || puede("repartidores.ver")],
     ["/finanzas", "Finanzas", puede("finanzas.ver_movimientos")],
     ["/avisos", sinLeer ? `Avisos (${sinLeer})` : "Avisos", true],
@@ -72,7 +73,7 @@ export function ZonaPrivada({ children }: { children: React.ReactNode }) {
             <span role="status">{reenvio}</span>
           </div>
         )}
-        {usuario.rol === "Repartidor" && usuario.estado === "pendiente" && <p className="rounded-lg border border-control p-4">Tu solicitud de repartidor está en revisión. Podrás operar envíos cuando la aprueben.</p>}
+        {usuario.rol === "Repartidor" && usuario.estado === "pendiente" && <p className="rounded-lg border border-control p-4">Podrás operar envíos cuando aprobemos tu expediente. <Link className="text-primary underline" href="/expediente">Ver o completar mi expediente</Link></p>}
         {children}
       </main>
     </>

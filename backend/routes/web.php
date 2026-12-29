@@ -2,6 +2,7 @@
 
 use App\Controllers\CuentaController;
 use App\Controllers\EnvioController;
+use App\Controllers\ExpedienteController;
 use App\Controllers\FinanzaController;
 use App\Controllers\GoogleController;
 use App\Controllers\NotificacionController;
@@ -56,6 +57,11 @@ Route::prefix('api')->middleware('throttle:api')->group(function () {
 
         Route::get('usuarios', [UsuarioController::class, 'index']);
         Route::post('usuarios/{usuario}/estado', [UsuarioController::class, 'estado']);
+        Route::get('usuarios/{usuario}/expediente', [ExpedienteController::class, 'show']);
+        Route::post('usuarios/{usuario}/expediente/devolver', [ExpedienteController::class, 'devolver']);
+        Route::get('usuarios/{usuario}/documentos/{documento}', [ExpedienteController::class, 'documento']);
+        Route::get('expediente', [ExpedienteController::class, 'propio']);
+        Route::post('expediente', [ExpedienteController::class, 'store'])->middleware('throttle:cotizar');
         Route::get('finanzas', [FinanzaController::class, 'index']);
         Route::post('finanzas', [FinanzaController::class, 'store']);
     });

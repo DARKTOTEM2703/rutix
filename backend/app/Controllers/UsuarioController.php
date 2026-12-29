@@ -39,7 +39,7 @@ class UsuarioController extends Controller
             default => abort(403),
         });
 
-        $this->usuarios->cambiarEstado($usuario, $estado);
+        $this->usuarios->cambiarEstado($usuario, $estado, $request->user());
 
         return response()->noContent();
     }
