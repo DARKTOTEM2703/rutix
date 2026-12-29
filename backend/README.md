@@ -33,6 +33,14 @@ Cada petición pasa por las mismas capas: `routes` → `Request` → `Controller
 | `config/envios.php` | Tarifas |
 | `database/seeders/RolesPermisosSeeder.php` | Matriz de permisos por rol |
 
+`Controllers`, `Requests` y `Services` se dividen en los mismos módulos, que también usa el frontend: `Acceso`, `Envios`, `Pagos`, `Usuarios`, `Finanzas` y `Notificaciones`.
+
+```
+app/Http/Requests/Envios/GuardarEnvioRequest.php
+app/Http/Controllers/Envios/EnvioController.php
+app/Services/Envios/EnvioService.php
+```
+
 No hay capa de repositorios: Eloquent ya cumple esa función.
 
 El costo, el estado, el pago y el rol nunca se toman de un formulario.

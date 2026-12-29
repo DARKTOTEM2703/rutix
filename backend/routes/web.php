@@ -1,17 +1,17 @@
 <?php
 
-use App\Http\Controllers\CuentaController;
-use App\Http\Controllers\EnvioController;
-use App\Http\Controllers\FinanzaController;
-use App\Http\Controllers\GoogleController;
-use App\Http\Controllers\NotificacionController;
-use App\Http\Controllers\OperacionEnvioController;
-use App\Http\Controllers\PagoController;
-use App\Http\Controllers\PanelController;
-use App\Http\Controllers\RastreoController;
-use App\Http\Controllers\SesionController;
-use App\Http\Controllers\StripeWebhookController;
-use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\Acceso\CuentaController;
+use App\Http\Controllers\Acceso\GoogleController;
+use App\Http\Controllers\Acceso\SesionController;
+use App\Http\Controllers\Envios\EnvioController;
+use App\Http\Controllers\Envios\OperacionEnvioController;
+use App\Http\Controllers\Envios\PanelController;
+use App\Http\Controllers\Envios\RastreoController;
+use App\Http\Controllers\Finanzas\FinanzaController;
+use App\Http\Controllers\Notificaciones\NotificacionController;
+use App\Http\Controllers\Pagos\PagoController;
+use App\Http\Controllers\Pagos\StripeWebhookController;
+use App\Http\Controllers\Usuarios\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('webhooks/stripe', StripeWebhookController::class)->name('webhooks.stripe');
