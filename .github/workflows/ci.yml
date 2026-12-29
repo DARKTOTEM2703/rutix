@@ -1,4 +1,4 @@
-name: Plataforma
+name: CI
 
 on:
   push:
@@ -9,11 +9,11 @@ permissions:
   contents: read
 
 jobs:
-  calidad:
+  backend:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: plataforma
+        working-directory: backend
     services:
       postgres:
         image: postgres:17-alpine
