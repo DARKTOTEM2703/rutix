@@ -96,6 +96,6 @@ Cada una se activa al llenar sus variables en `.env`:
 
 En producción, `TRUSTED_PROXIES` debe tener la IP del servidor de Next.js. Next.js no filtra `X-Forwarded-For`, así que el servidor de entrada debe **sobrescribirla** (nginx: `proxy_set_header X-Forwarded-For $remote_addr;`). Si no, los límites por IP se pueden evadir; el límite de acceso por cuenta sigue funcionando.
 
-## Fuera de alcance
+## Pendiente
 
-CFDI (requiere un PAC), reembolsos, y documentos o fotos de repartidores.
+Lo que falta migrar y el paso a Google Cloud están en [`docs/plan-migracion.md`](../docs/plan-migracion.md). Los reembolsos se hacen a mano en Stripe.

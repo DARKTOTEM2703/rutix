@@ -6,7 +6,7 @@ Plataforma de paquetería: clientes, bodega, repartidores, pagos y rastreo.
 |---|---|
 | [`backend/`](backend/README.md) | API y reglas de negocio. Laravel 13, Eloquent y Postgres (Neon) |
 | [`frontend/`](frontend/README.md) | Interfaz. Next.js y React |
-| [`docs/`](docs/antes-y-despues.md) | Comparación del antes y el después |
+| [`docs/`](docs/plan-migracion.md) | [Plan para terminar la migración](docs/plan-migracion.md) y [comparación del antes y el después](docs/antes-y-despues.md) |
 
 La primera versión en PHP se retiró por sus fallas de seguridad. Sigue en el historial: `git show e5e3fde:legado/readme.md`.
 
