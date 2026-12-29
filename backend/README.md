@@ -17,14 +17,23 @@ Cuentas demo (solo `APP_ENV=local`): `administrador@demo.test`, `cliente@demo.te
 
 ## Dónde está cada cosa
 
-| Carpeta | Contenido |
+Cada petición pasa por las mismas capas: `routes` → `Request` → `Controller` → `Service` → `Model`.
+
+| Carpeta | Qué va ahí |
 |---|---|
-| `app/Acciones` | Operaciones del negocio: crear, cambiar estado, entregar, pagar |
-| `app/Enums/EstadoEnvio.php` | Estados y transiciones permitidas |
+| `app/Http/Requests` | Validación de la entrada y, cuando aplica, permiso |
+| `app/Http/Controllers` | Recibe la petición, llama al servicio y responde. Sin reglas de negocio |
+| `app/Services` | Reglas de negocio, consultas y transacciones |
+| `app/Models` | Tablas y relaciones (Eloquent) |
+| `app/Http/Resources` | Forma del JSON de respuesta |
 | `app/Policies` | Quién puede hacer qué con cada envío |
-| `app/Servicios` | Tarifa, distancia (LocationIQ) y Stripe |
+| `app/Integrations` | Stripe y LocationIQ |
+| `app/Contracts` | Interfaces de esas integraciones; se conectan en `AppServiceProvider` |
+| `app/DTOs`, `app/Enums`, `app/Exceptions` | Datos entre capas, estados y transiciones, errores de negocio |
 | `config/envios.php` | Tarifas |
 | `database/seeders/RolesPermisosSeeder.php` | Matriz de permisos por rol |
+
+No hay capa de repositorios: Eloquent ya cumple esa función.
 
 El costo, el estado, el pago y el rol nunca se toman de un formulario.
 

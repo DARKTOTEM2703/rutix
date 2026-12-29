@@ -2,15 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\EstadoCuenta;
+use App\Http\Requests\IniciarSesionRequest;
 use App\Http\Resources\UsuarioResource;
+use App\Services\SesionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 class SesionController extends Controller
 {
@@ -25,35 +23,9 @@ class SesionController extends Controller
         ]);
     }
 
-    public function store(Request $request): UsuarioResource
+    public function store(IniciarSesionRequest $request, SesionService $sesiones): UsuarioResource
     {
-        $datos = $request->validate(['email' => ['required', 'email'], 'password' => ['required', 'string']]);
-        $email = Str::lower($datos['email']);
-        // [máximo, segundos]. El tope por cuenta no depende de la IP, que podría venir falsificada.
-        $limites = [
-            "login:{$email}|{$request->ip()}" => [5, 60],
-            "login-ip:{$request->ip()}" => [30, 60],
-            "login-cuenta:{$email}" => [20, 900],
-        ];
-
-        foreach ($limites as $clave => [$maximo]) {
-            if (RateLimiter::tooManyAttempts($clave, $maximo)) {
-                throw ValidationException::withMessages([
-                    'email' => 'Demasiados intentos. Espera '.RateLimiter::availableIn($clave).' segundos.',
-                ])->status(429);
-            }
-        }
-
-        if (! Auth::attempt(['email' => $email, 'password' => $datos['password'], 'estado' => EstadoCuenta::Activo->value])) {
-            foreach ($limites as $clave => [, $segundos]) {
-                RateLimiter::hit($clave, $segundos);
-            }
-            // Mismo mensaje exista o no la cuenta.
-            throw ValidationException::withMessages(['email' => 'Correo o contraseña incorrectos.']);
-        }
-
-        RateLimiter::clear("login:{$email}|{$request->ip()}");
-        RateLimiter::clear("login-cuenta:{$email}");
+        $sesiones->entrar($request->validated('email'), $request->validated('password'), $request->ip());
         $request->session()->regenerate();
 
         return new UsuarioResource($request->user()->load('repartidor'));

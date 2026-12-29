@@ -4,17 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Enums\EstadoCuenta;
 use App\Enums\Rol;
+use App\Http\Requests\CambiarEstadoCuentaRequest;
 use App\Http\Resources\UsuarioResource;
 use App\Models\User;
+use App\Services\UsuarioService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 
 class UsuarioController extends Controller
 {
+    public function __construct(private readonly UsuarioService $usuarios) {}
+
     public function index(Request $request): AnonymousResourceCollection
     {
         $roles = array_values(array_filter([
@@ -23,15 +25,12 @@ class UsuarioController extends Controller
         ]));
         abort_if($roles === [], 403);
 
-        return UsuarioResource::collection(User::query()->with('repartidor')->whereIn('rol_id', $roles)
-            ->orderBy('name')->orderBy('id')->paginate(20));
+        return UsuarioResource::collection($this->usuarios->listar($roles));
     }
 
-    public function estado(Request $request, User $usuario): Response
+    public function estado(CambiarEstadoCuentaRequest $request, User $usuario): Response
     {
-        $estado = EstadoCuenta::from($request->validate([
-            'estado' => ['required', Rule::in([EstadoCuenta::Activo->value, EstadoCuenta::Suspendido->value])],
-        ])['estado']);
+        $estado = EstadoCuenta::from($request->validated('estado'));
 
         // Solo se administran clientes y repartidores: nadie puede tocar cuentas internas desde aquí.
         Gate::authorize(match ($usuario->rol_id) {
@@ -40,10 +39,7 @@ class UsuarioController extends Controller
             default => abort(403),
         });
 
-        DB::transaction(function () use ($usuario, $estado) {
-            $usuario->forceFill(['estado' => $estado])->save();
-            $usuario->repartidor?->forceFill(['estado' => $estado])->save();
-        });
+        $this->usuarios->cambiarEstado($usuario, $estado);
 
         return response()->noContent();
     }

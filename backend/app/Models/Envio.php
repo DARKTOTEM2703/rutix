@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * Costo, estado, pago y PIN no son asignables en masa: solo cambian desde App\Acciones.
+ * Costo, estado, pago y PIN no son asignables en masa: solo cambian desde App\Services.
  *
  * @property int $id
  * @property EstadoEnvio $estado

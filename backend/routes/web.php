@@ -6,6 +6,7 @@ use App\Http\Controllers\FinanzaController;
 use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\NotificacionController;
 use App\Http\Controllers\OperacionEnvioController;
+use App\Http\Controllers\PagoController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\RastreoController;
 use App\Http\Controllers\SesionController;
@@ -46,8 +47,8 @@ Route::prefix('api')->middleware('throttle:api')->group(function () {
         });
         Route::get('envios/{envio}', [EnvioController::class, 'show']);
         Route::get('envios/{envio}/imagen', [EnvioController::class, 'imagen']);
-        Route::post('envios/{envio}/pago', [OperacionEnvioController::class, 'pagar']);
-        Route::post('envios/{envio}/cobro', [OperacionEnvioController::class, 'cobrar']);
+        Route::post('envios/{envio}/pago', [PagoController::class, 'pagar']);
+        Route::post('envios/{envio}/cobro', [PagoController::class, 'cobrar']);
         Route::post('envios/{envio}/estado', [OperacionEnvioController::class, 'estado']);
         Route::post('envios/{envio}/repartidor', [OperacionEnvioController::class, 'asignar']);
         Route::post('envios/{envio}/entrega', [OperacionEnvioController::class, 'entregar']);

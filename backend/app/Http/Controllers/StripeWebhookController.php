@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Acciones\ConfirmarPago;
+use App\Services\PagoService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
@@ -13,7 +13,7 @@ use UnexpectedValueException;
 
 class StripeWebhookController extends Controller
 {
-    public function __invoke(Request $request, ConfirmarPago $confirmar): Response
+    public function __invoke(Request $request, PagoService $pagos): Response
     {
         $secreto = config('services.stripe.webhook_secret');
         if (! is_string($secreto) || $secreto === '') {
@@ -31,7 +31,7 @@ class StripeWebhookController extends Controller
         if (in_array($evento->type, ['checkout.session.completed', 'checkout.session.async_payment_succeeded'], true)) {
             $sesion = $evento->data->object ?? null;
             if ($sesion instanceof Session && $sesion->payment_status === 'paid') {
-                $confirmar($sesion->id, (int) $sesion->amount_total, (string) $sesion->currency);
+                $pagos->confirmar($sesion->id, (int) $sesion->amount_total, (string) $sesion->currency);
             }
         }
 
