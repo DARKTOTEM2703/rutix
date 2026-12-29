@@ -95,10 +95,7 @@ class PagoService
             if ($actual->estado === EstadoEnvio::Cancelado) {
                 throw new ReglaDeNegocio('No se puede cobrar un envío cancelado.');
             }
-            // Si el cliente dejó abierta la página de pago, ya no debe poder usarla.
-            foreach (array_keys($this->sesionesAbiertas($actual)) as $sesion) {
-                $this->pasarela->cerrarSesion($sesion);
-            }
+            $this->cerrarPagoEnLinea($actual);
 
             $pago = new Pago(['sesion_externa' => 'manual-'.Str::uuid(), 'monto_centavos' => $actual->costo_centavos,
                 'moneda' => 'mxn', 'metodo' => $metodo, 'referencia' => $referencia]);
@@ -106,6 +103,19 @@ class PagoService
             $actual->forceFill(['estado_pago' => EstadoPago::Pagado, 'pagado_en' => now()])->save();
             $actual->registrarEvento($actor, "Pago registrado ({$metodo})");
         });
+    }
+
+    /**
+     * Si el cliente dejó abierta la página de pago, ya no podrá usarla.
+     * Debe llamarse con el envío bloqueado, para que no se abra otra sesión mientras tanto.
+     *
+     * @throws ReglaDeNegocio si ya se pagó y falta confirmarlo, o si la pasarela no responde
+     */
+    public function cerrarPagoEnLinea(Envio $envio): void
+    {
+        foreach (array_keys($this->sesionesAbiertas($envio)) as $sesion) {
+            $this->pasarela->cerrarSesion($sesion);
+        }
     }
 
     /**

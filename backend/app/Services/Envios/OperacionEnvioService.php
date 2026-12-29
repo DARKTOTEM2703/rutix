@@ -3,10 +3,12 @@
 namespace App\Services\Envios;
 
 use App\Enums\EstadoEnvio;
+use App\Enums\EstadoPago;
 use App\Models\Envio;
 use App\Models\User;
 use App\Notifications\EnvioActualizado;
 use App\Notifications\PinDeEntrega;
+use App\Services\Pagos\PagoService;
 use App\Services\ReglaDeNegocio;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -15,6 +17,8 @@ use Illuminate\Support\Facades\Notification;
 /** Operación de un envío ya creado: asignación, estados, ubicación y entrega. */
 class OperacionEnvioService
 {
+    public function __construct(private readonly PagoService $pagos) {}
+
     public function asignarRepartidor(Envio $envio, User $repartidor, User $actor): void
     {
         if (! $repartidor->esRepartidorActivo()) {
@@ -44,6 +48,11 @@ class OperacionEnvioService
 
             if (! $actual->estado->puedePasarA($destino)) {
                 throw new ReglaDeNegocio("No se puede pasar de «{$actual->estado->etiqueta()}» a «{$destino->etiqueta()}».");
+            }
+
+            // Un envío cancelado no debe poder pagarse.
+            if ($destino === EstadoEnvio::Cancelado && $actual->estado_pago === EstadoPago::Pendiente) {
+                $this->pagos->cerrarPagoEnLinea($actual);
             }
 
             $pin = null;

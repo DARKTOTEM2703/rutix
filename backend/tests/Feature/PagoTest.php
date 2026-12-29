@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\EstadoEnvio;
 use App\Enums\EstadoPago;
 use App\Enums\Rol;
 use App\Models\Envio;
@@ -119,6 +120,28 @@ class PagoTest extends TestCase
         $e = $this->envioConPago();
         $this->actingAs($this->usuario(Rol::Contador))->postJson("/api/envios/{$e->numero_rastreo}/cobro", ['metodo' => 'efectivo'])->assertNoContent();
         $this->assertSame('vencida', $this->sesiones['cs_prueba']);
+        $this->assertSame(EstadoPago::Pagado, $e->refresh()->estado_pago);
+    }
+
+    public function test_cancelar_cierra_la_sesion_en_linea(): void
+    {
+        $e = $this->envioConPago();
+        $this->actingAs($this->usuario(Rol::Administrador))->postJson("/api/envios/{$e->numero_rastreo}/estado", ['estado' => 'cancelado'])->assertNoContent();
+        $this->assertSame('vencida', $this->sesiones['cs_prueba']);
+        $this->assertSame(EstadoEnvio::Cancelado, $e->refresh()->estado);
+        $this->actingAs($e->cliente)->postJson("/api/envios/{$e->numero_rastreo}/pago")->assertStatus(422);
+    }
+
+    public function test_no_cancela_mientras_se_confirma_el_pago_pero_si_despues(): void
+    {
+        $e = $this->envioConPago();
+        $url = "/api/envios/{$e->numero_rastreo}/estado";
+        $this->sesiones['cs_prueba'] = 'completada';
+        $this->actingAs($this->usuario(Rol::Administrador))->postJson($url, ['estado' => 'cancelado'])->assertStatus(422);
+        $this->assertSame(EstadoEnvio::Procesando, $e->refresh()->estado);
+
+        $this->webhook()->assertOk();
+        $this->postJson($url, ['estado' => 'cancelado'])->assertNoContent();
         $this->assertSame(EstadoPago::Pagado, $e->refresh()->estado_pago);
     }
 
