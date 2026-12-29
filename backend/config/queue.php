@@ -35,6 +35,11 @@ return [
             'driver' => 'sync',
         ],
 
+        // Sin proceso aparte: ver App\Integrations\ColaInmediata.
+        'inmediata' => [
+            'driver' => 'inmediata',
+        ],
+
         'database' => [
             'driver' => 'database',
             'connection' => env('DB_QUEUE_CONNECTION'),

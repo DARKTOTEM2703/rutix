@@ -64,6 +64,13 @@ class EnvioService
         ], EstadoEnvio::cases());
     }
 
+    /** @return Collection<int, Envio> */
+    public function recientesDe(User $cliente): Collection
+    {
+        return Envio::query()->select(['id', 'numero_rastreo', 'estado', 'created_at'])
+            ->where('cliente_id', $cliente->id)->latest()->latest('id')->limit(5)->get();
+    }
+
     /** Para el rastreo público: solo carga estados y fechas, nunca datos personales. */
     public function buscarParaRastreo(string $numero): ?Envio
     {

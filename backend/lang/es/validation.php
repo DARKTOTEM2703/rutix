@@ -29,7 +29,8 @@ return [
     'uploaded' => 'No se pudo subir el archivo.',
     'between' => ['numeric' => 'El campo :attribute debe estar entre :min y :max.'],
     'min' => ['numeric' => 'El mínimo para :attribute es :min.', 'string' => 'El campo :attribute debe tener al menos :min caracteres.'],
-    'max' => ['numeric' => 'El máximo para :attribute es :max.', 'string' => 'El campo :attribute admite hasta :max caracteres.', 'file' => 'El archivo no debe superar :max KB.'],
+    'array' => 'El campo :attribute no es válido.',
+    'max' => ['array' => 'La conversación es muy larga.', 'numeric' => 'El máximo para :attribute es :max.', 'string' => 'El campo :attribute admite hasta :max caracteres.', 'file' => 'El archivo no debe superar :max KB.'],
     'password' => ['letters' => 'La contraseña debe incluir letras.', 'numbers' => 'La contraseña debe incluir números.'],
     'attributes' => [
         'name' => 'nombre', 'email' => 'correo', 'password' => 'contraseña', 'contacto_nombre' => 'nombre', 'contacto_email' => 'correo',

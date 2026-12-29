@@ -1,5 +1,6 @@
 <?php
 
+use App\Controllers\AsistenteController;
 use App\Controllers\CuentaController;
 use App\Controllers\EnvioController;
 use App\Controllers\ExpedienteController;
@@ -22,6 +23,7 @@ Route::post('webhooks/stripe', StripeWebhookController::class)->name('webhooks.s
 // sin tokens guardados en el navegador. Next.js la publica bajo su mismo dominio.
 Route::prefix('api')->middleware('throttle:api')->group(function () {
     Route::get('sesion', [SesionController::class, 'show'])->name('sesion.ver');
+    Route::post('asistente', AsistenteController::class)->middleware('throttle:asistente')->name('asistente');
     Route::get('rastreo/{numero}', RastreoController::class)->where('numero', '[A-Za-z0-9-]{3,20}')->middleware('throttle:rastreo')->name('rastreo');
     Route::get('correo/verificar/{id}/{hash}', [CuentaController::class, 'verificar'])->whereNumber('id')->middleware('signed:relative')->name('verification.verify');
 

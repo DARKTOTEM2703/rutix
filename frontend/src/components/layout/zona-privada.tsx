@@ -11,6 +11,7 @@ import { useSesion } from "@/features/acceso/hooks/use-sesion"
 import { reenviarVerificacion } from "@/features/acceso/services/cuenta.service"
 import { cerrarSesion } from "@/features/acceso/services/sesion.service"
 import { useAvisosSinLeer } from "@/features/notificaciones/hooks/use-avisos"
+import { borrarRuta } from "@/lib/ruta-local"
 import { cn } from "@/lib/utils"
 
 import { Logo } from "./logo"
@@ -41,6 +42,7 @@ export function ZonaPrivada({ children }: { children: React.ReactNode }) {
     ["/finanzas", "Finanzas", puede("finanzas.ver_movimientos")],
     ["/avisos", sinLeer ? `Avisos (${sinLeer})` : "Avisos", true],
     ["/perfil", "Mi perfil", true],
+    ["/ayuda", "Ayuda", true],
   ] as const
 
   return (
@@ -56,6 +58,7 @@ export function ZonaPrivada({ children }: { children: React.ReactNode }) {
           </nav>
           <Button variant="outline" className="ml-auto" onClick={async () => {
             await cerrarSesion()
+            borrarRuta()
             // Borra de memoria los datos de quien sale.
             await mutate(() => true, undefined, { revalidate: false })
             router.push("/entrar")

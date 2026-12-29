@@ -20,6 +20,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Solo para la imagen de Docker: reúne lo necesario para correr sin node_modules.
+  output: process.env.EMPAQUETAR ? "standalone" : undefined,
   // La API se publica bajo el mismo dominio: la cookie de sesión nunca cruza orígenes.
   async rewrites() {
     return [

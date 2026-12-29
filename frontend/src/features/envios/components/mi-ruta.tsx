@@ -1,15 +1,21 @@
 "use client"
 
 import Link from "next/link"
+import { useEffect } from "react"
 
 import { Cargando, Fallo } from "@/components/common/estado-carga"
 import { Button } from "@/components/ui/button"
 import { enlaceRuta, PARADAS_MAXIMAS } from "@/lib/mapas"
+import { guardarRuta } from "@/lib/ruta-local"
 
 import { useRuta } from "../hooks/use-envios"
 
 export function MiRuta() {
   const { data, error, mutate } = useRuta()
+
+  useEffect(() => {
+    if (data) guardarRuta(data.data.map((e) => ({ numero: e.numero, destino: e.destino, nombre: e.contacto.nombre, telefono: e.contacto.telefono })))
+  }, [data])
 
   if (error) return <Fallo error={error} reintentar={() => mutate()} />
   if (!data) return <Cargando />
