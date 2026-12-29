@@ -35,6 +35,21 @@ app/
 └── Providers/       Arranque de Laravel: conecta interfaces con integraciones
 ```
 
+### Qué hay fuera de `app`
+
+| Carpeta | Qué es | ¿Se edita? |
+|---|---|---|
+| `routes/web.php` | Lista de direcciones de la API y qué controlador atiende cada una | Sí |
+| `database/` | `migrations` crea las tablas, `seeders` pone datos iniciales y `factories` datos de prueba | Sí |
+| `tests/` | Pruebas automáticas | Sí |
+| `config/` | Ajustes: tarifas, correo, base de datos. Los secretos van en `.env` | A veces |
+| `lang/` | Mensajes de validación en español | Casi nunca |
+| `bootstrap/` | Encendido de Laravel y registro de middleware | Casi nunca |
+| `public/` | Puerta de entrada: lo único que el servidor web debe publicar | No |
+| `storage/` | Fotos subidas, registros y temporales | No |
+| `resources/` | Plantillas; está vacía, pero Laravel espera que exista | No |
+| `vendor/` | Librerías que descarga `composer install`. No se sube a GitHub | Nunca |
+
 ### Reglas para agregar código
 
 1. Cada tipo de archivo va en su carpeta, sin subcarpetas por tema. El tema va en el nombre: `EnvioController`, `EnvioService`, `GuardarEnvioRequest`.
