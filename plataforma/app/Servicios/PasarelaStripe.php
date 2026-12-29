@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Servicios;
+
+use App\Contratos\PasarelaPago;
+use App\Excepciones\ReglaDeNegocio;
+use App\Models\Envio;
+use Stripe\StripeClient;
+
+class PasarelaStripe implements PasarelaPago
+{
+    public function __construct(private readonly ?string $secreto) {}
+
+    public function crearSesion(Envio $envio): array
+    {
+        if (! $this->secreto) {
+            throw new ReglaDeNegocio('El pago en línea no está configurado.');
+        }
+
+        $sesion = (new StripeClient($this->secreto))->checkout->sessions->create([
+            'mode' => 'payment',
+            'payment_method_types' => ['card'],
+            'customer_email' => $envio->contacto_email,
+            'client_reference_id' => $envio->numero_rastreo,
+            'line_items' => [[
+                'quantity' => 1,
+                'price_data' => [
+                    'currency' => 'mxn',
+                    'unit_amount' => $envio->costo_centavos,
+                    'product_data' => ['name' => "Envío {$envio->numero_rastreo}"],
+                ],
+            ]],
+            'success_url' => route('envios.show', $envio),
+            'cancel_url' => route('envios.show', $envio),
+        ]);
+
+        return ['id' => $sesion->id, 'url' => (string) $sesion->url];
+    }
+}

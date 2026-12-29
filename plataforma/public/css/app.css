@@ -1,0 +1,53 @@
+:root {
+  --fondo: #f5f6f8; --panel: #fff; --texto: #1b2330; --tenue: #566072; --borde: #767f8d; --linea: #dce0e6;
+  --marca: #0057b8; --marca-texto: #fff; --error: #b3261e; --exito: #1c6b3f;
+  color-scheme: light dark;
+  accent-color: var(--marca);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fondo: #12161c; --panel: #1b212a; --texto: #e8ebf0; --tenue: #a7b0be; --borde: #7d8796; --linea: #303845;
+    --marca: #7db4ff; --marca-texto: #06213f; --error: #ffb4ab; --exito: #8bd8a8; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; background: var(--fondo); color: var(--texto); }
+a { color: var(--marca); }
+.barra { background: var(--panel); border-block-end: 1px solid var(--linea); }
+.barra > div, main { max-inline-size: 68rem; margin-inline: auto; padding: 1rem; }
+.barra > div { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; }
+.barra .logo { margin-inline-end: auto; padding: .25rem .5rem; background: #fff; border-radius: .375rem; }
+.logo img { display: block; block-size: 48px; inline-size: auto; }
+.barra a { padding-block: .5rem; }
+.barra [aria-current] { font-weight: 700; }
+h1 { font-size: 1.6rem; line-height: 1.2; } h2 { font-size: 1.15rem; }
+.tarjeta { background: var(--panel); border: 1px solid var(--linea); border-radius: .5rem; padding: 1.25rem; margin-block-end: 1.25rem; }
+.angosta { max-inline-size: 28rem; margin-inline: auto; }
+.rejilla { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: start; }
+.cifras { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.cifras .tarjeta { margin: 0; } .cifras b { display: block; font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+.campo { display: flex; flex-direction: column; gap: .25rem; margin-block-end: 1.25rem; }
+.campo-check { display: flex; gap: .6rem; align-items: center; min-block-size: 48px; }
+input:not([type=checkbox]), select, textarea { inline-size: 100%; font: inherit; font-size: max(1rem, 1em); padding: .65rem .75rem; min-block-size: 48px;
+  color: inherit; background: var(--panel); border: 1px solid var(--borde); border-radius: .375rem; }
+input[type=checkbox] { inline-size: 1.25rem; block-size: 1.25rem; }
+[aria-invalid=true], :user-invalid { border-color: var(--error) !important; border-width: 2px !important; }
+:focus-visible { outline: 3px solid var(--marca); outline-offset: 2px; }
+button { font: inherit; font-weight: 600; min-block-size: 48px; padding: .6rem 1.1rem; border-radius: .375rem; border: 1px solid var(--marca);
+  background: var(--marca); color: var(--marca-texto); cursor: pointer; }
+button.secundario { background: transparent; color: var(--marca); }
+.acciones { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.acciones .campo { margin: 0; flex: 1 1 12rem; }
+.tenue { color: var(--tenue); } .error { color: var(--error); }
+.aviso { border-inline-start: 4px solid var(--exito); } .aviso.error { border-color: var(--error); }
+.tabla { overflow: auto; container-type: inline-size; margin-block-end: 1rem; }
+table { border-collapse: separate; border-spacing: 0; inline-size: 100%; background: var(--panel); }
+caption { text-align: start; padding-block: .5rem; color: var(--tenue); }
+th, td { text-align: start; padding: .7rem .75rem; border-block-end: 1px solid var(--linea); }
+@container (width < 600px) {
+  table, tbody, tr, th, td, caption { display: block; } thead { display: none; }
+  tr { border: 1px solid var(--linea); margin-block-end: 1rem; } td::before { content: attr(data-t) ": "; color: var(--tenue); }
+}
+dl { display: grid; grid-template-columns: minmax(7rem, auto) 1fr; gap: .4rem 1rem; margin: 0; } dt { color: var(--tenue); } dd { margin: 0; overflow-wrap: anywhere; }
+.historial { padding-inline-start: 1.2rem; } .historial li { margin-block-end: .6rem; }
+img.paquete { max-inline-size: 100%; block-size: auto; border-radius: .375rem; }
+nav[role=navigation] svg { inline-size: 1.25rem; }
+.paginas { display: flex; gap: 1rem; }

@@ -1,0 +1,33 @@
+<?php
+
+return [
+    'required' => 'El campo :attribute es obligatorio.',
+    'email' => 'Escribe un correo válido.',
+    'string' => 'El campo :attribute debe ser texto.',
+    'numeric' => 'El campo :attribute debe ser un número.',
+    'integer' => 'El campo :attribute debe ser un número entero.',
+    'boolean' => 'El campo :attribute no es válido.',
+    'date' => 'El campo :attribute debe ser una fecha válida.',
+    'after_or_equal' => 'La fecha no puede ser anterior a hoy.',
+    'confirmed' => 'La confirmación no coincide.',
+    'unique' => 'Ese valor ya está registrado.',
+    'exists' => 'La opción elegida no existe.',
+    'enum' => 'Elige una opción válida.',
+    'in' => 'Elige una opción válida.',
+    'digits' => 'El campo :attribute debe tener :digits dígitos.',
+    'regex' => 'El formato de :attribute no es válido.',
+    'different' => 'El campo :attribute debe ser distinto de :other.',
+    'image' => 'El archivo debe ser una imagen.',
+    'mimes' => 'Formatos permitidos: :values.',
+    'mimetypes' => 'Formatos permitidos: :values.',
+    'uploaded' => 'No se pudo subir el archivo.',
+    'between' => ['numeric' => 'El campo :attribute debe estar entre :min y :max.'],
+    'min' => ['numeric' => 'El mínimo para :attribute es :min.', 'string' => 'El campo :attribute debe tener al menos :min caracteres.'],
+    'max' => ['numeric' => 'El máximo para :attribute es :max.', 'string' => 'El campo :attribute admite hasta :max caracteres.', 'file' => 'El archivo no debe superar :max KB.'],
+    'password' => ['letters' => 'La contraseña debe incluir letras.', 'numbers' => 'La contraseña debe incluir números.'],
+    'attributes' => [
+        'name' => 'nombre', 'email' => 'correo', 'password' => 'contraseña', 'contacto_nombre' => 'nombre', 'contacto_email' => 'correo',
+        'contacto_telefono' => 'teléfono', 'peso_kg' => 'peso', 'tipo_paquete' => 'tipo', 'descripcion' => 'contenido',
+        'valor_declarado' => 'valor declarado', 'fecha_entrega' => 'fecha de entrega', 'repartidor_id' => 'repartidor', 'numero' => 'número de rastreo',
+    ],
+];

@@ -29,3 +29,8 @@ Thumbs.db
 *.jpeg
 *.png
 *.gif
+
+# Excepciones de la plataforma Laravel
+!plataforma/public/.htaccess
+!plataforma/public/*.png
+!docs/capturas/*.png
