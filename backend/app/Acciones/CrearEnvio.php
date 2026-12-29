@@ -7,7 +7,7 @@ use App\Enums\EstadoPago;
 use App\Enums\TipoPaquete;
 use App\Models\Envio;
 use App\Models\User;
-use App\Servicios\Cotizador;
+use App\Services\CotizacionService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -16,7 +16,7 @@ use Throwable;
 
 class CrearEnvio
 {
-    public function __construct(private readonly Cotizador $cotizador) {}
+    public function __construct(private readonly CotizacionService $cotizador) {}
 
     /** @param array<string, mixed> $datos Datos ya validados por GuardarEnvioRequest */
     public function __invoke(User $cliente, array $datos, ?UploadedFile $imagen = null): Envio

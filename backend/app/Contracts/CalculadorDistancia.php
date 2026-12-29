@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Contratos;
+namespace App\Contracts;
 
 interface CalculadorDistancia
 {

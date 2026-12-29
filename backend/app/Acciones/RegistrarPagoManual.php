@@ -4,7 +4,7 @@ namespace App\Acciones;
 
 use App\Enums\EstadoEnvio;
 use App\Enums\EstadoPago;
-use App\Excepciones\ReglaDeNegocio;
+use App\Exceptions\ReglaDeNegocio;
 use App\Models\Envio;
 use App\Models\Pago;
 use App\Models\User;

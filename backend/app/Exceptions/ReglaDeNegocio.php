@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Excepciones;
+namespace App\Exceptions;
 
 use Illuminate\Http\JsonResponse;
 

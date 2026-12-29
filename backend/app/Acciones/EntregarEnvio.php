@@ -3,7 +3,7 @@
 namespace App\Acciones;
 
 use App\Enums\EstadoEnvio;
-use App\Excepciones\ReglaDeNegocio;
+use App\Exceptions\ReglaDeNegocio;
 use App\Models\Envio;
 use App\Models\User;
 use App\Notifications\EnvioActualizado;

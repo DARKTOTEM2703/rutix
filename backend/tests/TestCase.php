@@ -2,7 +2,7 @@
 
 namespace Tests;
 
-use App\Contratos\CalculadorDistancia;
+use App\Contracts\CalculadorDistancia;
 use App\Enums\EstadoCuenta;
 use App\Enums\Rol;
 use App\Models\Repartidor;

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Contratos;
+namespace App\Contracts;
 
 use App\Models\Envio;
 

@@ -2,10 +2,10 @@
 
 namespace App\Acciones;
 
-use App\Contratos\PasarelaPago;
+use App\Contracts\PasarelaPago;
 use App\Enums\EstadoEnvio;
 use App\Enums\EstadoPago;
-use App\Excepciones\ReglaDeNegocio;
+use App\Exceptions\ReglaDeNegocio;
 use App\Models\Envio;
 
 class IniciarPago

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Contratos\PasarelaPago;
+use App\Contracts\PasarelaPago;
 use App\Enums\EstadoPago;
 use App\Enums\Rol;
 use App\Models\Envio;

@@ -12,7 +12,7 @@ use App\Http\Requests\GuardarEnvioRequest;
 use App\Http\Resources\EnvioResource;
 use App\Models\Envio;
 use App\Models\User;
-use App\Servicios\Cotizador;
+use App\Services\CotizacionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -41,7 +41,7 @@ class EnvioController extends Controller
             ->paginate(20));
     }
 
-    public function cotizar(GuardarEnvioRequest $request, Cotizador $cotizador): JsonResponse
+    public function cotizar(GuardarEnvioRequest $request, CotizacionService $cotizador): JsonResponse
     {
         $d = $request->datos();
         $cotizacion = $cotizador->cotizar(

@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Servicios;
+namespace App\Integrations;
 
-use App\Contratos\PasarelaPago;
-use App\Excepciones\ReglaDeNegocio;
+use App\Contracts\PasarelaPago;
+use App\Exceptions\ReglaDeNegocio;
 use App\Models\Envio;
 use Stripe\StripeClient;
 

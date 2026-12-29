@@ -1,12 +1,13 @@
 <?php
 
-namespace App\Servicios;
+namespace App\Services;
 
-use App\Contratos\CalculadorDistancia;
+use App\Contracts\CalculadorDistancia;
+use App\DTOs\Cotizacion;
 use App\Enums\TipoPaquete;
 
 /** Única fuente del precio. El cliente nunca envía el costo. */
-class Cotizador
+class CotizacionService
 {
     public function __construct(private readonly CalculadorDistancia $distancias) {}
 
