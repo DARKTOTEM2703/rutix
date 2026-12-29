@@ -160,4 +160,16 @@ class EnvioTest extends TestCase
         $this->assertLessThanOrEqual($pocas, $contar());
         $this->getJson('/api/envios?buscar=%25&estado=procesando')->assertOk()->assertJsonPath('meta.total', 0);
     }
+
+    public function test_la_ruta_muestra_solo_las_paradas_propias_y_primero_lo_urgente(): void
+    {
+        $r = $this->usuario(Rol::Repartidor);
+        $crear = fn (array $datos) => tap(Envio::factory()->create(), fn (Envio $e) => $e->forceFill(['repartidor_id' => $r->id, 'estado' => EstadoEnvio::EnRuta, 'asignado_en' => now(), 'urgente' => false, ...$datos])->save())->numero_rastreo;
+        $normal = $crear([]);
+        $urgente = $crear(['urgente' => true, 'estado' => EstadoEnvio::CargadoCamion]);
+        $crear(['estado' => EstadoEnvio::Entregado]);
+        $crear(['repartidor_id' => $this->usuario(Rol::Repartidor)->id]);
+        $this->assertSame([$urgente, $normal], $this->actingAs($r)->getJson('/api/ruta')->assertOk()->json('data.*.numero'));
+        $this->actingAs($this->usuario())->getJson('/api/ruta')->assertForbidden();
+    }
 }

@@ -7,6 +7,7 @@ use App\Enums\EstadoPago;
 use App\Enums\TipoPaquete;
 use App\Models\Envio;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +40,19 @@ class EnvioService
             ->paginate(20);
     }
 
+    /**
+     * Lo que el repartidor lleva o está por entregar: primero lo urgente y luego lo asignado antes.
+     *
+     * @return Collection<int, Envio>
+     */
+    public function rutaDe(User $repartidor): Collection
+    {
+        return Envio::query()->where('repartidor_id', $repartidor->id)
+            ->whereIn('estado', [EstadoEnvio::CargadoCamion, EstadoEnvio::EnTransito, EstadoEnvio::EnRuta, EstadoEnvio::IntentoFallido])
+            ->orderByDesc('urgente')->orderBy('asignado_en')->orderBy('id')
+            ->limit(50)->get();
+    }
+
     /** @return list<array{clave: string, etiqueta: string, total: int}> */
     public function totalesPorEstado(User $usuario): array
     {
@@ -48,6 +62,13 @@ class EnvioService
         return array_map(fn (EstadoEnvio $e) => [
             'clave' => $e->value, 'etiqueta' => $e->etiqueta(), 'total' => (int) ($conteos[$e->value] ?? 0),
         ], EstadoEnvio::cases());
+    }
+
+    /** @return Collection<int, Envio> */
+    public function recientesDe(User $cliente): Collection
+    {
+        return Envio::query()->select(['id', 'numero_rastreo', 'estado', 'created_at'])
+            ->where('cliente_id', $cliente->id)->latest()->latest('id')->limit(5)->get();
     }
 
     /** Para el rastreo público: solo carga estados y fechas, nunca datos personales. */

@@ -1,7 +1,9 @@
 <?php
 
+use App\Controllers\AsistenteController;
 use App\Controllers\CuentaController;
 use App\Controllers\EnvioController;
+use App\Controllers\ExpedienteController;
 use App\Controllers\FinanzaController;
 use App\Controllers\GoogleController;
 use App\Controllers\NotificacionController;
@@ -9,6 +11,7 @@ use App\Controllers\OperacionEnvioController;
 use App\Controllers\PagoController;
 use App\Controllers\PanelController;
 use App\Controllers\RastreoController;
+use App\Controllers\RutaController;
 use App\Controllers\SesionController;
 use App\Controllers\StripeWebhookController;
 use App\Controllers\UsuarioController;
@@ -20,6 +23,7 @@ Route::post('webhooks/stripe', StripeWebhookController::class)->name('webhooks.s
 // sin tokens guardados en el navegador. Next.js la publica bajo su mismo dominio.
 Route::prefix('api')->middleware('throttle:api')->group(function () {
     Route::get('sesion', [SesionController::class, 'show'])->name('sesion.ver');
+    Route::post('asistente', AsistenteController::class)->middleware('throttle:asistente')->name('asistente');
     Route::get('rastreo/{numero}', RastreoController::class)->where('numero', '[A-Za-z0-9-]{3,20}')->middleware('throttle:rastreo')->name('rastreo');
     Route::get('correo/verificar/{id}/{hash}', [CuentaController::class, 'verificar'])->whereNumber('id')->middleware('signed:relative')->name('verification.verify');
 
@@ -35,10 +39,13 @@ Route::prefix('api')->middleware('throttle:api')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::delete('sesion', [SesionController::class, 'destroy']);
         Route::post('correo/reenviar', [CuentaController::class, 'reenviarVerificacion'])->middleware('throttle:correo');
+        Route::put('perfil', [CuentaController::class, 'perfil']);
+        Route::put('perfil/contrasena', [CuentaController::class, 'contrasena'])->middleware('throttle:registro');
         Route::get('panel', PanelController::class);
         Route::get('avisos', [NotificacionController::class, 'index']);
         Route::post('avisos/leer', [NotificacionController::class, 'leer']);
 
+        Route::get('ruta', RutaController::class);
         Route::get('envios', [EnvioController::class, 'index']);
         // Correo verificado: evita usar el sistema para mandar mensajes a terceros.
         Route::middleware(['verified', 'throttle:cotizar'])->group(function () {
@@ -56,6 +63,11 @@ Route::prefix('api')->middleware('throttle:api')->group(function () {
 
         Route::get('usuarios', [UsuarioController::class, 'index']);
         Route::post('usuarios/{usuario}/estado', [UsuarioController::class, 'estado']);
+        Route::get('usuarios/{usuario}/expediente', [ExpedienteController::class, 'show']);
+        Route::post('usuarios/{usuario}/expediente/devolver', [ExpedienteController::class, 'devolver']);
+        Route::get('usuarios/{usuario}/documentos/{documento}', [ExpedienteController::class, 'documento']);
+        Route::get('expediente', [ExpedienteController::class, 'propio']);
+        Route::post('expediente', [ExpedienteController::class, 'store'])->middleware('throttle:cotizar');
         Route::get('finanzas', [FinanzaController::class, 'index']);
         Route::post('finanzas', [FinanzaController::class, 'store']);
     });

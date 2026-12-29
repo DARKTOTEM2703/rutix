@@ -9,5 +9,6 @@ export type Usuario = {
   placa: string | null
   telefono: string | null
   permisos?: string[]
+  tiene_contrasena?: boolean
   correo_verificado?: boolean
 }

@@ -84,11 +84,6 @@ class Envio extends Model
         $this->eventos()->create(['user_id' => $actor?->id, 'estado' => $this->estado, 'nota' => $nota]);
     }
 
-    public function costoFormateado(): string
-    {
-        return '$'.number_format($this->costo_centavos / 100, 2).' MXN';
-    }
-
     public function getRouteKeyName(): string
     {
         return 'numero_rastreo';

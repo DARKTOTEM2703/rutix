@@ -91,11 +91,16 @@ export function Opciones({ nombre, etiqueta, ayuda, required, children, ...props
   return envolver(<select {...comun} {...props}>{children}</select>)
 }
 
-export function Casilla({ nombre, etiqueta }: CampoProps) {
+export function Casilla({ nombre, etiqueta, required, ...props }: CampoProps & ComponentProps<"input">) {
+  const error = use(Errores)[nombre]?.[0]
   return (
-    <div className="flex min-h-11 items-center gap-3">
-      <input type="checkbox" id={nombre} name={nombre} value="1" className="size-5" />
-      <label htmlFor={nombre}>{etiqueta}</label>
+    <div>
+      <div className="flex min-h-11 items-center gap-3">
+        <input type="checkbox" id={nombre} name={nombre} value="1" className="size-5 shrink-0" required={required}
+          aria-describedby={error ? `${nombre}-error` : undefined} aria-invalid={error ? true : undefined} {...props} />
+        <label htmlFor={nombre}>{etiqueta}{required && <span aria-hidden="true"> *</span>}</label>
+      </div>
+      {error && <span id={`${nombre}-error`} className="text-sm text-destructive">{error}</span>}
     </div>
   )
 }

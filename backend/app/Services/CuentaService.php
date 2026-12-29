@@ -69,13 +69,30 @@ class CuentaService
     public function restablecerContrasena(array $datos): bool
     {
         $resultado = Password::reset([...$datos, 'email' => Str::lower($datos['email'])], function (User $usuario, string $password) {
-            $usuario->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
-            // Quien conocía la contraseña anterior pierde sus sesiones abiertas.
-            if (config('session.driver') === 'database') {
-                DB::table(config('session.table'))->where('user_id', $usuario->id)->delete();
-            }
+            $this->guardarContrasena($usuario, $password);
         });
 
         return $resultado === Password::PASSWORD_RESET;
+    }
+
+    /** @param array<string, mixed> $datos Datos ya validados por ActualizarPerfilRequest */
+    public function actualizarPerfil(User $usuario, array $datos): void
+    {
+        $usuario->repartidor ? $usuario->repartidor->update($datos) : $usuario->update($datos);
+    }
+
+    /** Cierra las demás sesiones de la cuenta; quien llama debe renovar la actual. */
+    public function cambiarContrasena(User $usuario, string $password): void
+    {
+        $this->guardarContrasena($usuario, $password);
+    }
+
+    private function guardarContrasena(User $usuario, string $password): void
+    {
+        $usuario->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+        // Quien conocía la contraseña anterior pierde sus sesiones abiertas.
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table'))->where('user_id', $usuario->id)->delete();
+        }
     }
 }

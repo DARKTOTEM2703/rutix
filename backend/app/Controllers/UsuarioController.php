@@ -6,9 +6,9 @@ use App\Enums\EstadoCuenta;
 use App\Enums\Rol;
 use App\Models\User;
 use App\Requests\CambiarEstadoCuentaRequest;
+use App\Requests\FiltrarUsuariosRequest;
 use App\Resources\UsuarioResource;
 use App\Services\UsuarioService;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -17,7 +17,7 @@ class UsuarioController extends Controller
 {
     public function __construct(private readonly UsuarioService $usuarios) {}
 
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(FiltrarUsuariosRequest $request): AnonymousResourceCollection
     {
         $roles = array_values(array_filter([
             $request->user()->can('clientes.ver') ? Rol::Cliente : null,
@@ -25,7 +25,7 @@ class UsuarioController extends Controller
         ]));
         abort_if($roles === [], 403);
 
-        return UsuarioResource::collection($this->usuarios->listar($roles));
+        return UsuarioResource::collection($this->usuarios->listar($roles, $request->validated()));
     }
 
     public function estado(CambiarEstadoCuentaRequest $request, User $usuario): Response
@@ -39,7 +39,7 @@ class UsuarioController extends Controller
             default => abort(403),
         });
 
-        $this->usuarios->cambiarEstado($usuario, $estado);
+        $this->usuarios->cambiarEstado($usuario, $estado, $request->user());
 
         return response()->noContent();
     }
