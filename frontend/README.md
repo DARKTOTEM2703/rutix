@@ -8,11 +8,24 @@ npm install
 npm run dev                  # http://localhost:3000, con el backend en el puerto 8000
 ```
 
-| Carpeta | Contenido |
-|---|---|
-| `app/(publico)` | Inicio, rastreo, acceso y registro |
-| `app/(app)` | Panel, envíos, escáner, cuentas, finanzas y avisos |
-| `components/formulario.tsx` | Formularios con errores por campo |
-| `lib/api.ts` | Cliente de la API |
+Mismo patrón y mismos módulos que el backend: `page` → `component` → `hook` o `service` → `lib/api`.
+
+```
+src/
+├── app/                 Rutas: solo eligen qué pantalla mostrar
+│   ├── (publico)/       Inicio, rastreo, acceso y registro
+│   └── (privado)/       Panel, envíos, escáner, cuentas, finanzas y avisos
+├── features/            Un módulo por tema
+│   ├── acceso/  envios/  pagos/  usuarios/  finanzas/  notificaciones/
+│   │   ├── components/  Pantallas y piezas del módulo
+│   │   ├── hooks/       Datos que la pantalla mantiene al día (SWR)
+│   │   ├── services/    Llamadas puntuales a la API
+│   │   └── types.ts     Forma de los datos
+├── components/
+│   ├── ui/              Botón y tarjeta
+│   ├── common/          Formularios, paginación, carga y errores
+│   └── layout/          Encabezados y menú
+└── lib/                 Cliente HTTP, formato de moneda y fecha
+```
 
 Ocultar un botón no es seguridad: cada permiso se valida en la API.
