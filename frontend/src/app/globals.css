@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/* Colores tomados del logo. */
+:root {
+  color-scheme: light dark;
+  --background: #f4f7fb;
+  --foreground: #14233a;
+  --card: #ffffff;
+  --primary: #00346e;
+  --primary-foreground: #ffffff;
+  --muted: #e8eef6;
+  --muted-foreground: #4b5c74;
+  --border: #d3dce8;
+  --control: #71819a;
+  --destructive: #b3261e;
+  --success: #17683b;
+  --ring: #2f74c0;
+  accent-color: var(--primary);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0c1523;
+    --foreground: #e7eef8;
+    --card: #142034;
+    --primary: #8dbbf0;
+    --primary-foreground: #06203f;
+    --muted: #1e2d45;
+    --muted-foreground: #a6b6cc;
+    --border: #2a3b56;
+    --control: #7f92ae;
+    --destructive: #ffb4ab;
+    --success: #8bd8a8;
+    --ring: #8dbbf0;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-geist);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-control: var(--control);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground; }
+  :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+  h1 { @apply text-2xl font-semibold tracking-tight text-balance; }
+  h2 { @apply text-lg font-semibold; }
+}
+
+@layer components {
+  .control {
+    @apply min-h-12 w-full rounded-md border border-control bg-card px-3 py-2 text-base;
+  }
+  .control[aria-invalid="true"], .control:user-invalid { @apply border-2 border-destructive; }
+  .tabla { container-type: inline-size; @apply overflow-auto rounded-lg border bg-card; }
+  .tabla table { @apply w-full text-left; }
+  .tabla caption { @apply px-4 py-3 text-left text-sm text-muted-foreground; }
+  .tabla thead { @apply bg-muted text-sm; }
+  .tabla th, .tabla td { @apply px-4 py-3; }
+  .tabla tbody tr { @apply border-t; }
+  .tabla tbody th { @apply font-medium; }
+
+  /* Según el ancho de la tabla, no de la ventana. */
+  @container (width < 640px) {
+    .tabla table, .tabla tbody, .tabla tr, .tabla th, .tabla td, .tabla caption { display: block; }
+    .tabla thead { display: none; }
+    .tabla tbody tr { padding-block: 0.5rem; }
+    .tabla th, .tabla td { padding-block: 0.25rem; }
+    .tabla td::before { content: attr(data-t) ": "; color: var(--muted-foreground); }
+  }
+}
+
+@media print {
+  .no-imprimir { display: none !important; }
+}

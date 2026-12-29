@@ -1,0 +1,62 @@
+<?php
+
+use App\Http\Controllers\Acceso\CuentaController;
+use App\Http\Controllers\Acceso\GoogleController;
+use App\Http\Controllers\Acceso\SesionController;
+use App\Http\Controllers\Envios\EnvioController;
+use App\Http\Controllers\Envios\OperacionEnvioController;
+use App\Http\Controllers\Envios\PanelController;
+use App\Http\Controllers\Envios\RastreoController;
+use App\Http\Controllers\Finanzas\FinanzaController;
+use App\Http\Controllers\Notificaciones\NotificacionController;
+use App\Http\Controllers\Pagos\PagoController;
+use App\Http\Controllers\Pagos\StripeWebhookController;
+use App\Http\Controllers\Usuarios\UsuarioController;
+use Illuminate\Support\Facades\Route;
+
+Route::post('webhooks/stripe', StripeWebhookController::class)->name('webhooks.stripe');
+
+// API de la interfaz. Usa el grupo `web` a propósito: sesión en cookie HttpOnly y protección CSRF,
+// sin tokens guardados en el navegador. Next.js la publica bajo su mismo dominio.
+Route::prefix('api')->middleware('throttle:api')->group(function () {
+    Route::get('sesion', [SesionController::class, 'show'])->name('sesion.ver');
+    Route::get('rastreo/{numero}', RastreoController::class)->where('numero', '[A-Za-z0-9-]{3,20}')->middleware('throttle:rastreo')->name('rastreo');
+    Route::get('correo/verificar/{id}/{hash}', [CuentaController::class, 'verificar'])->whereNumber('id')->middleware('signed:relative')->name('verification.verify');
+
+    Route::middleware('guest')->group(function () {
+        Route::post('sesion', [SesionController::class, 'store'])->name('login');
+        Route::post('registro', [CuentaController::class, 'registrar'])->middleware('throttle:registro')->name('registro');
+        Route::post('contrasena/olvidada', [CuentaController::class, 'olvidada'])->middleware('throttle:correo')->name('password.email');
+        Route::post('contrasena/restablecer', [CuentaController::class, 'restablecer'])->middleware('throttle:registro')->name('password.reset');
+        Route::get('auth/google', [GoogleController::class, 'redirigir'])->name('google');
+        Route::get('auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
+    });
+
+    Route::middleware('auth')->group(function () {
+        Route::delete('sesion', [SesionController::class, 'destroy']);
+        Route::post('correo/reenviar', [CuentaController::class, 'reenviarVerificacion'])->middleware('throttle:correo');
+        Route::get('panel', PanelController::class);
+        Route::get('avisos', [NotificacionController::class, 'index']);
+        Route::post('avisos/leer', [NotificacionController::class, 'leer']);
+
+        Route::get('envios', [EnvioController::class, 'index']);
+        // Correo verificado: evita usar el sistema para mandar mensajes a terceros.
+        Route::middleware(['verified', 'throttle:cotizar'])->group(function () {
+            Route::post('envios', [EnvioController::class, 'store']);
+            Route::post('envios/cotizar', [EnvioController::class, 'cotizar']);
+        });
+        Route::get('envios/{envio}', [EnvioController::class, 'show']);
+        Route::get('envios/{envio}/imagen', [EnvioController::class, 'imagen']);
+        Route::post('envios/{envio}/pago', [PagoController::class, 'pagar']);
+        Route::post('envios/{envio}/cobro', [PagoController::class, 'cobrar']);
+        Route::post('envios/{envio}/estado', [OperacionEnvioController::class, 'estado']);
+        Route::post('envios/{envio}/repartidor', [OperacionEnvioController::class, 'asignar']);
+        Route::post('envios/{envio}/entrega', [OperacionEnvioController::class, 'entregar']);
+        Route::put('envios/{envio}/ubicacion', [OperacionEnvioController::class, 'ubicar']);
+
+        Route::get('usuarios', [UsuarioController::class, 'index']);
+        Route::post('usuarios/{usuario}/estado', [UsuarioController::class, 'estado']);
+        Route::get('finanzas', [FinanzaController::class, 'index']);
+        Route::post('finanzas', [FinanzaController::class, 'store']);
+    });
+});
