@@ -4,7 +4,6 @@ namespace App\Controllers;
 
 use App\Enums\EstadoEnvio;
 use App\Models\Envio;
-use App\Models\User;
 use App\Requests\AsignarRepartidorRequest;
 use App\Requests\CambiarEstadoEnvioRequest;
 use App\Requests\EntregarEnvioRequest;
@@ -29,8 +28,7 @@ class OperacionEnvioController extends Controller
 
     public function asignar(AsignarRepartidorRequest $request, Envio $envio): Response
     {
-        $repartidor = User::query()->findOrFail($request->validated('repartidor_id'));
-        $this->operaciones->asignarRepartidor($envio, $repartidor, $request->user());
+        $this->operaciones->asignarRepartidor($envio, (int) $request->validated('repartidor_id'), $request->user());
 
         return response()->noContent();
     }

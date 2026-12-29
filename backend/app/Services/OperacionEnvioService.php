@@ -17,8 +17,9 @@ class OperacionEnvioService
 {
     public function __construct(private readonly PagoService $pagos) {}
 
-    public function asignarRepartidor(Envio $envio, User $repartidor, User $actor): void
+    public function asignarRepartidor(Envio $envio, int $repartidorId, User $actor): void
     {
+        $repartidor = User::query()->findOrFail($repartidorId);
         if (! $repartidor->esRepartidorActivo()) {
             throw new ReglaDeNegocio('El repartidor no está activo.');
         }
