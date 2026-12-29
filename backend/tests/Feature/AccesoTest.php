@@ -7,6 +7,8 @@ use App\Enums\Rol;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as UsuarioGoogle;
@@ -163,5 +165,58 @@ class AccesoTest extends TestCase
         $this->postJson("/api/usuarios/{$cliente->id}/estado", ['estado' => 'suspendido'])->assertNoContent();
         $this->assertSame(EstadoCuenta::Suspendido, $cliente->refresh()->estado);
         $this->postJson("/api/usuarios/{$admin->id}/estado", ['estado' => 'suspendido'])->assertForbidden();
+    }
+
+    public function test_cambia_la_contrasena_y_cierra_las_demas_sesiones(): void
+    {
+        config(['session.driver' => 'database']);
+        $u = $this->usuario();
+        $otro = $this->usuario();
+        foreach (['robada' => $u->id, 'ajena' => $otro->id] as $id => $duenio) {
+            DB::table('sessions')->insert(['id' => $id, 'user_id' => $duenio, 'payload' => '', 'last_activity' => time()]);
+        }
+        $datos = ['password' => 'otraClave456', 'password_confirmation' => 'otraClave456'];
+        $this->actingAs($u)->putJson('/api/perfil/contrasena', [...$datos, 'password_actual' => 'mala'])->assertJsonValidationErrors('password_actual');
+        $this->putJson('/api/perfil/contrasena', [...$datos, 'password_actual' => 'password'])->assertNoContent();
+        $this->assertAuthenticatedAs($u);
+        $this->assertTrue(Hash::check('otraClave456', $u->fresh()->password));
+        $this->assertDatabaseMissing('sessions', ['id' => 'robada']);
+        $this->assertDatabaseHas('sessions', ['id' => 'ajena']);
+
+        $u->forceFill(['password' => null])->save();
+        $this->putJson('/api/perfil/contrasena', [...$datos, 'password_actual' => ''])->assertStatus(422);
+        $this->putJson('/api/perfil/contrasena', [...$datos, 'password_actual' => 'x'])->assertStatus(422);
+    }
+
+    public function test_el_perfil_solo_cambia_lo_permitido(): void
+    {
+        $u = $this->usuario();
+        $this->actingAs($u)->putJson('/api/perfil', ['name' => 'Nuevo', 'rol_id' => 1, 'email' => 'x@x.com', 'estado' => 'suspendido'])->assertNoContent();
+        $this->assertSame(['Nuevo', $u->email, Rol::Cliente, EstadoCuenta::Activo], array_values($u->fresh()->only(['name', 'email', 'rol_id', 'estado'])));
+
+        $r = $this->usuario(Rol::Repartidor);
+        $this->actingAs($r)->putJson('/api/perfil', ['telefono' => '999 000 1122', 'name' => 'Otra Persona', 'placa' => 'ZZZ'])->assertNoContent();
+        $this->assertSame($r->name, $r->fresh()->name);
+        $this->assertSame(['999 000 1122', null], array_values($r->repartidor->fresh()->only(['telefono', 'placa'])));
+    }
+
+    public function test_busca_y_filtra_cuentas(): void
+    {
+        $ana = User::factory()->create(['name' => 'Ana_López']);
+        User::factory()->create(['name' => 'AnaXLuis', 'estado' => EstadoCuenta::Suspendido]);
+        $rep = $this->usuario(Rol::Repartidor);
+        $rep->repartidor->forceFill(['estado' => EstadoCuenta::Pendiente, 'placa' => 'YUC-77'])->save();
+        $this->actingAs($this->usuario(Rol::Administrador));
+        $ids = fn (string $q) => $this->getJson("/api/usuarios?{$q}")->assertOk()->json('data.*.id');
+        $this->assertSame([$ana->id], $ids('buscar='.urlencode('López')));
+        if (DB::getDriverName() === 'pgsql') {
+            $this->assertSame([$ana->id], $ids('buscar=ana_'), 'El guion bajo no es comodín');
+        }
+        $this->assertSame([$ana->id], $ids('buscar='.urlencode($ana->email)));
+        $this->assertSame([$rep->id], $ids('buscar=yuc-77'));
+        $this->assertSame([$rep->id], $ids('estado=pendiente'));
+        $this->assertSame([$ana->id], $ids('estado=activo'));
+        $this->assertSame([], $ids('buscar=yuc-77&estado=activo'));
+        $this->getJson('/api/usuarios?estado=otro')->assertStatus(422);
     }
 }

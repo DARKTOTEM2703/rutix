@@ -35,10 +35,12 @@ export function ZonaPrivada({ children }: { children: React.ReactNode }) {
     ["/envios", "Envíos", true],
     ["/envios/nuevo", "Nuevo envío", puede("envios.crear")],
     ["/escanear", "Escanear", puede("bodega.escanear") || puede("pwa.escanear")],
+    ["/ruta", "Mi ruta", usuario.rol === "Repartidor" && usuario.estado === "activo"],
     ["/expediente", "Mi expediente", usuario.rol === "Repartidor"],
     ["/cuentas", "Cuentas", puede("clientes.ver") || puede("repartidores.ver")],
     ["/finanzas", "Finanzas", puede("finanzas.ver_movimientos")],
     ["/avisos", sinLeer ? `Avisos (${sinLeer})` : "Avisos", true],
+    ["/perfil", "Mi perfil", true],
   ] as const
 
   return (

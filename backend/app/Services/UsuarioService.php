@@ -15,11 +15,21 @@ class UsuarioService
 
     /**
      * @param  list<Rol>  $roles
+     * @param  array{buscar?: string|null, estado?: string|null}  $filtros
      * @return LengthAwarePaginator<int, User>
      */
-    public function listar(array $roles): LengthAwarePaginator
+    public function listar(array $roles, array $filtros = []): LengthAwarePaginator
     {
         return User::query()->with('repartidor')->whereIn('rol_id', $roles)
+            ->when($filtros['buscar'] ?? null, function ($q, $texto) {
+                $patron = '%'.addcslashes($texto, '%_\\').'%';
+                $q->where(fn ($w) => $w->whereLike('name', $patron)->orWhereLike('email', $patron)
+                    ->orWhereHas('repartidor', fn ($r) => $r->whereLike('telefono', $patron)->orWhereLike('placa', $patron)));
+            })
+            // En un repartidor manda el estado de su perfil, igual que en UsuarioResource.
+            ->when($filtros['estado'] ?? null, fn ($q, $estado) => $q->where(fn ($w) => $w
+                ->whereHas('repartidor', fn ($r) => $r->where('estado', $estado))
+                ->orWhere(fn ($s) => $s->whereDoesntHave('repartidor')->where('estado', $estado))))
             ->orderBy('name')->orderBy('id')->paginate(20);
     }
 

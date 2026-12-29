@@ -10,6 +10,7 @@ use App\Controllers\OperacionEnvioController;
 use App\Controllers\PagoController;
 use App\Controllers\PanelController;
 use App\Controllers\RastreoController;
+use App\Controllers\RutaController;
 use App\Controllers\SesionController;
 use App\Controllers\StripeWebhookController;
 use App\Controllers\UsuarioController;
@@ -36,10 +37,13 @@ Route::prefix('api')->middleware('throttle:api')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::delete('sesion', [SesionController::class, 'destroy']);
         Route::post('correo/reenviar', [CuentaController::class, 'reenviarVerificacion'])->middleware('throttle:correo');
+        Route::put('perfil', [CuentaController::class, 'perfil']);
+        Route::put('perfil/contrasena', [CuentaController::class, 'contrasena'])->middleware('throttle:registro');
         Route::get('panel', PanelController::class);
         Route::get('avisos', [NotificacionController::class, 'index']);
         Route::post('avisos/leer', [NotificacionController::class, 'leer']);
 
+        Route::get('ruta', RutaController::class);
         Route::get('envios', [EnvioController::class, 'index']);
         // Correo verificado: evita usar el sistema para mandar mensajes a terceros.
         Route::middleware(['verified', 'throttle:cotizar'])->group(function () {

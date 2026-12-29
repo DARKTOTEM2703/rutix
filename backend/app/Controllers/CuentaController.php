@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Requests\ActualizarPerfilRequest;
+use App\Requests\CambiarContrasenaRequest;
 use App\Requests\RegistroRequest;
 use App\Requests\RestablecerContrasenaRequest;
 use App\Requests\SolicitarContrasenaRequest;
@@ -40,6 +42,22 @@ class CuentaController extends Controller
         abort_unless($this->cuentas->verificarCorreo($id, $hash), 403);
 
         return redirect()->away(config('app.frontend_url').'/panel?correo=verificado');
+    }
+
+    public function perfil(ActualizarPerfilRequest $request): Response
+    {
+        $this->cuentas->actualizarPerfil($request->user(), $request->validated());
+
+        return response()->noContent();
+    }
+
+    public function contrasena(CambiarContrasenaRequest $request): Response
+    {
+        $this->cuentas->cambiarContrasena($request->user(), $request->validated('password'));
+        // La sesión actual se borró con las demás: se crea otra para no sacar al usuario.
+        $request->session()->regenerate(destroy: true);
+
+        return response()->noContent();
     }
 
     public function olvidada(SolicitarContrasenaRequest $request): JsonResponse

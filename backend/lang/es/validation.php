@@ -12,6 +12,7 @@ return [
     'after' => 'La fecha de :attribute no es válida.',
     'before_or_equal' => 'La fecha de :attribute no es válida.',
     'after_or_equal' => 'La fecha no puede ser anterior a hoy.',
+    'current_password' => 'La contraseña actual no es correcta.',
     'confirmed' => 'La confirmación no coincide.',
     'unique' => 'Ese valor ya está registrado.',
     'required_if' => 'El campo :attribute es obligatorio.',
@@ -36,6 +37,6 @@ return [
         'valor_declarado' => 'valor declarado', 'fecha_entrega' => 'fecha de entrega', 'repartidor_id' => 'repartidor', 'numero' => 'número de rastreo',
         'fecha_nacimiento' => 'fecha de nacimiento', 'tipo_licencia' => 'tipo de licencia', 'num_licencia' => 'número de licencia',
         'licencia_vence' => 'vencimiento de la licencia', 'anos_experiencia' => 'años de experiencia', 'tipo_vehiculo' => 'vehículo',
-        'capacidad_toneladas' => 'capacidad', 'identificacion' => 'identificación', 'motivo' => 'motivo',
+        'capacidad_toneladas' => 'capacidad', 'identificacion' => 'identificación', 'motivo' => 'motivo', 'telefono' => 'teléfono', 'password_actual' => 'contraseña actual',
     ],
 ];

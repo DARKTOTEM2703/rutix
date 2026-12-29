@@ -18,3 +18,5 @@ export const useEnvio = (numero: string, esperarPago: boolean) =>
 
 export const useTotalesPorEstado = () =>
   useSWR<{ estados: TotalEstado[] }>("/api/panel", api, { refreshInterval: 30_000 })
+
+export const useRuta = () => useSWR<{ data: Envio[] }>("/api/ruta", api, { refreshInterval: 60_000 })

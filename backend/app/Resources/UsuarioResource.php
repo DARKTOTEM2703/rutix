@@ -25,6 +25,7 @@ class UsuarioResource extends JsonResource
             'placa' => $this->repartidor?->placa,
             'telefono' => $this->repartidor?->telefono,
             'permisos' => $this->when($propio, fn () => $this->permisos()),
+            'tiene_contrasena' => $this->when($propio, fn () => $this->password !== null),
             'correo_verificado' => $this->when($propio, fn () => $this->hasVerifiedEmail()),
         ];
     }

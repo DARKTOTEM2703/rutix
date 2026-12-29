@@ -7,6 +7,7 @@ use App\Enums\EstadoPago;
 use App\Enums\TipoPaquete;
 use App\Models\Envio;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -37,6 +38,19 @@ class EnvioService
                 ->orWhereLike('contacto_nombre', '%'.addcslashes($t, '%_\\').'%')))
             ->latest()->latest('id')
             ->paginate(20);
+    }
+
+    /**
+     * Lo que el repartidor lleva o está por entregar: primero lo urgente y luego lo asignado antes.
+     *
+     * @return Collection<int, Envio>
+     */
+    public function rutaDe(User $repartidor): Collection
+    {
+        return Envio::query()->where('repartidor_id', $repartidor->id)
+            ->whereIn('estado', [EstadoEnvio::CargadoCamion, EstadoEnvio::EnTransito, EstadoEnvio::EnRuta, EstadoEnvio::IntentoFallido])
+            ->orderByDesc('urgente')->orderBy('asignado_en')->orderBy('id')
+            ->limit(50)->get();
     }
 
     /** @return list<array{clave: string, etiqueta: string, total: int}> */
