@@ -158,7 +158,7 @@ $success = $_SESSION['success'] ?? ''; // Mensaje de éxito
                      data-client_id="<?= htmlspecialchars($client_id) ?>"
                      data-context="signin"
                      data-ux_mode="redirect"
-                     data-login_uri="http://localhost/gestion-envios/legado/components/google_login_handler.php"
+                     data-login_uri="http://localhost/rutix/legado/components/google_login_handler.php"
                      data-auto_prompt="false"></div>
                 <div class="g_id_signin"
                      data-type="standard"

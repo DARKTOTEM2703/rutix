@@ -4,19 +4,19 @@ const CACHE_NAME = "rutix-transportes-v1";
 // Archivos a cachear para funcionamiento offline
 const urlsToCache = [
   // Rutas de la aplicación
-  "/gestion-envios/legado/pwa/",
-  "/gestion-envios/legado/pwa/login.php",
-  "/gestion-envios/legado/pwa/dashboard.php",
-  "/gestion-envios/legado/pwa/escanear.php",
-  "/gestion-envios/legado/pwa/mapa.php",
-  "/gestion-envios/legado/pwa/perfil.php",
-  "/gestion-envios/legado/pwa/offline.html",
+  "/rutix/legado/pwa/",
+  "/rutix/legado/pwa/login.php",
+  "/rutix/legado/pwa/dashboard.php",
+  "/rutix/legado/pwa/escanear.php",
+  "/rutix/legado/pwa/mapa.php",
+  "/rutix/legado/pwa/perfil.php",
+  "/rutix/legado/pwa/offline.html",
 
   // Recursos estáticos
-  "/gestion-envios/legado/pwa/assets/css/mobile.css",
-  "/gestion-envios/legado/pwa/assets/css/offline.css",
-  "/gestion-envios/legado/pwa/assets/icons/logo.png",
-  "/gestion-envios/legado/pwa/pwa-init.js",
+  "/rutix/legado/pwa/assets/css/mobile.css",
+  "/rutix/legado/pwa/assets/css/offline.css",
+  "/rutix/legado/pwa/assets/icons/logo.png",
+  "/rutix/legado/pwa/pwa-init.js",
 
   // CDN recursos externos (estos pueden fallar si cambian o no están disponibles)
   "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
@@ -69,7 +69,7 @@ self.addEventListener("fetch", (event) => {
           // Si el recurso no está en caché y es una navegación, mostrar página offline
           if (event.request.mode === "navigate") {
             return caches.match(
-              "/gestion-envios/legado/pwa/offline.html"
+              "/rutix/legado/pwa/offline.html"
             );
           }
 

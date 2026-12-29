@@ -1,5 +1,5 @@
 <?php
-// filepath: c:\xampp\htdocs\gestion-envios/legado\components\invoice_handler.php
+// filepath: c:\xampp\htdocs\rutix/legado\components\invoice_handler.php
 require_once 'db_connection.php';
 require_once 'email_service.php';
 

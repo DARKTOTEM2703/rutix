@@ -1,5 +1,5 @@
 <?php
-// filepath: c:\xampp\htdocs\gestion-envios/legado\api\check_auth.php
+// filepath: c:\xampp\htdocs\rutix/legado\api\check_auth.php
 session_start();
 header('Content-Type: application/json');
 

@@ -46,7 +46,7 @@ Este proyecto es una aplicación web diseñada para gestionar formularios de reg
 ## Estructura del Proyecto
 
 ```
-└── 📁gestion-envios/legado/
+└── 📁rutix/legado/
     ├── 📁components/            # Componentes del core del sistema
     │   ├── config.php           # Configuración central y carga de variables de entorno
     │   ├── db_connection.php    # Singleton de conexión PDO a la base de datos
@@ -107,7 +107,7 @@ Este proyecto es una aplicación web diseñada para gestionar formularios de reg
 1. Clona este repositorio:
 
    ```bash
-   git clone hhttps://github.com/DARKTOTEM2703/gestion-envios/legado
+   git clone hhttps://github.com/DARKTOTEM2703/rutix/legado
    ```
 
 2. Instala las dependencias de PHP con Composer y las librerias necesarias para el proyecto:

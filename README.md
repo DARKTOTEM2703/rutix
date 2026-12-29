@@ -1,4 +1,4 @@
-# Gestión de envíos
+# Rutix
 
 Plataforma de paquetería: clientes, bodega, repartidores, pagos y rastreo.
 

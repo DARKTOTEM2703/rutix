@@ -1,4 +1,4 @@
-<!-- filepath: c:\xampp\htdocs\gestion-envios/legado\logout.php -->
+<!-- filepath: c:\xampp\htdocs\rutix/legado\logout.php -->
 <?php
 session_start();
 session_destroy(); // Destruye todas las variables de sesión

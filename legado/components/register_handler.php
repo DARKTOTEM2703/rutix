@@ -1,4 +1,4 @@
-<!-- filepath: c:\xampp\htdocs\gestion-envios/legado\components\register_handler.php -->
+<!-- filepath: c:\xampp\htdocs\rutix/legado\components\register_handler.php -->
 <?php
 session_start();
 include 'db_connection.php';

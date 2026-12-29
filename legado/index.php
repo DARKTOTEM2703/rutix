@@ -1,4 +1,4 @@
-<!-- filepath: c:\xampp\htdocs\gestion-envios/legado\index.php -->
+<!-- filepath: c:\xampp\htdocs\rutix/legado\index.php -->
 <!DOCTYPE html>
 <html lang="es">
 

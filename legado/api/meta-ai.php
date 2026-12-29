@@ -1,5 +1,5 @@
 <?php
-// filepath: c:\xampp\htdocs\gestion-envios/legado\api\meta-ai.php
+// filepath: c:\xampp\htdocs\rutix/legado\api\meta-ai.php
 session_start();
 header('Content-Type: application/json');
 require_once '../components/db_connection.php'; // Conexión a la BD

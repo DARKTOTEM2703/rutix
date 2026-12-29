@@ -1,5 +1,5 @@
 <?php
-// filepath: c:\xampp\htdocs\gestion-envios/legado\bodega\detalle_envio.php
+// filepath: c:\xampp\htdocs\rutix/legado\bodega\detalle_envio.php
 session_start();
 require_once '../components/db_connection.php';
 

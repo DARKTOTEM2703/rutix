@@ -213,7 +213,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if ($stmt->execute()) {
         // Generar enlace de pago
-        $payment_link = "http://localhost/gestion-envios/legado/payment.php?tracking=" . urlencode($tracking_number) . "&amount=" . $estimated_cost;
+        $payment_link = "http://localhost/rutix/legado/payment.php?tracking=" . urlencode($tracking_number) . "&amount=" . $estimated_cost;
 
         error_log("Enviando correo a: $email, Tracking: $tracking_number, Monto: $estimated_cost, Link: $payment_link");
 

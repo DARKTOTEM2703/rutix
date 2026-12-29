@@ -7,7 +7,7 @@ import "./globals.css"
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: { default: "Transportes Logísticos Rutix", template: "%s · Rutix" },
+  title: { default: "Rutix", template: "%s · Rutix" },
   description: "Registra, paga y rastrea tus envíos.",
 }
 

@@ -1,5 +1,5 @@
 <?php
-// filepath: c:\xampp\htdocs\gestion-envios/legado\api\stripe_webhook.php
+// filepath: c:\xampp\htdocs\rutix/legado\api\stripe_webhook.php
 require_once '../vendor/autoload.php';
 require_once '../components/db_connection.php';
 require_once '../config/load_env.php';

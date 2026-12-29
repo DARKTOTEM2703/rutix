@@ -40,8 +40,8 @@ function enviarCorreo($email, $nombre_usuario, $password = "")
 
         // Crear un mensaje HTML profesional
         $siteName = $_ENV['SMTP_FROM_NAME'] ?? 'Nuestra plataforma';
-        $siteUrl = "http://localhost/gestion-envios/legado/php/login.php";
-        $resetPasswordUrl = "http://localhost/gestion-envios/legado/php/reset_password.php";
+        $siteUrl = "http://localhost/rutix/legado/php/login.php";
+        $resetPasswordUrl = "http://localhost/rutix/legado/php/reset_password.php";
         $year = date('Y');
 
         // Plantilla HTML mejorada y profesional para el email

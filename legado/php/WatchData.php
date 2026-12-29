@@ -1,4 +1,4 @@
-<!-- filepath: c:\xampp\htdocs\gestion-envios/legado\WatchData.php -->
+<!-- filepath: c:\xampp\htdocs\rutix/legado\WatchData.php -->
 <?php
 session_start();
 include '../components/db_connection.php';

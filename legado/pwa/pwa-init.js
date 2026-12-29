@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // Registrar el Service Worker
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker
-      .register("/gestion-envios/legado/pwa/service-worker.js") // Ruta corregida
+      .register("/rutix/legado/pwa/service-worker.js") // Ruta corregida
       .then(function (registration) {
         console.log("Service Worker registrado con éxito:", registration);
       })
