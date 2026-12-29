@@ -9,9 +9,5 @@ node_modules/
 
 # Datos y secretos: nunca en Git
 *.sql.gz
-/legado/.env
-/legado/vendor/
-/legado/logs/
-/legado/uploads/
-/legado/db/gestion_envios.sql
-/legado/.htaccess
+# Restos locales de la primera versión en PHP (respaldo, .env, imágenes)
+/legado/
