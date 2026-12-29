@@ -17,21 +17,29 @@ Cuentas demo (solo `APP_ENV=local`): `administrador@demo.test`, `cliente@demo.te
 
 ## Dónde está cada cosa
 
-Cada petición pasa por las mismas capas: `routes` → `Request` → `Controller` → `Service` → `Model`.
+Son tres capas. Cada petición baja por ellas en orden: `Http` → `Services` → `Models`.
 
-| Carpeta | Qué va ahí |
+| Capa | Carpeta | Qué va ahí |
+|---|---|---|
+| 1. Entrada | `app/Http/Requests` | Validación y, cuando aplica, permiso |
+| | `app/Http/Controllers` | Recibe la petición, llama al servicio y responde. Sin reglas de negocio |
+| | `app/Http/Resources` | Forma del JSON de respuesta |
+| | `app/Http/Middleware` | Filtros comunes: cuenta activa y cabeceras de seguridad |
+| 2. Negocio | `app/Services` | Reglas, consultas, transacciones y las interfaces que necesitan |
+| 3. Datos | `app/Models` | Tablas y relaciones (Eloquent) |
+| | `app/Enums` | Valores fijos: estados, roles y tipos |
+
+El resto de `app/` apoya a esas capas:
+
+| Carpeta | Para qué |
 |---|---|
-| `app/Http/Requests` | Validación de la entrada y, cuando aplica, permiso |
-| `app/Http/Controllers` | Recibe la petición, llama al servicio y responde. Sin reglas de negocio |
-| `app/Services` | Reglas de negocio, consultas y transacciones |
-| `app/Models` | Tablas y relaciones (Eloquent) |
-| `app/Http/Resources` | Forma del JSON de respuesta |
+| `app/Integrations` | Código que habla con Stripe y LocationIQ |
+| `app/Notifications` | Correos y avisos |
 | `app/Policies` | Quién puede hacer qué con cada envío |
-| `app/Integrations` | Stripe y LocationIQ |
-| `app/Contracts` | Interfaces de esas integraciones; se conectan en `AppServiceProvider` |
-| `app/DTOs`, `app/Enums`, `app/Exceptions` | Datos entre capas, estados y transiciones, errores de negocio |
-| `config/envios.php` | Tarifas |
-| `database/seeders/RolesPermisosSeeder.php` | Matriz de permisos por rol |
+| `app/Providers` | Arranque de Laravel: conecta interfaces con integraciones |
+| `app/Console` | Comando para importar los datos anteriores |
+
+Fuera de `app/`: las tarifas están en `config/envios.php` y los permisos por rol en `database/seeders/RolesPermisosSeeder.php`.
 
 `Controllers`, `Requests` y `Services` se dividen en los mismos módulos, que también usa el frontend: `Acceso`, `Envios`, `Pagos`, `Usuarios`, `Finanzas` y `Notificaciones`.
 

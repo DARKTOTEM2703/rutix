@@ -2,7 +2,7 @@
 
 namespace App\Integrations;
 
-use App\Contracts\CalculadorDistancia;
+use App\Services\Envios\CalculadorDistancia;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\DTOs;
+namespace App\Services\Envios;
 
 final readonly class Cotizacion
 {

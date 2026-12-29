@@ -2,8 +2,6 @@
 
 namespace App\Services\Envios;
 
-use App\Contracts\CalculadorDistancia;
-use App\DTOs\Cotizacion;
 use App\Enums\TipoPaquete;
 
 /** Única fuente del precio. El cliente nunca envía el costo. */

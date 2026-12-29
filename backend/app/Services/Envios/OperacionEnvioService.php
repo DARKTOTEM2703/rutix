@@ -3,11 +3,11 @@
 namespace App\Services\Envios;
 
 use App\Enums\EstadoEnvio;
-use App\Exceptions\ReglaDeNegocio;
 use App\Models\Envio;
 use App\Models\User;
 use App\Notifications\EnvioActualizado;
 use App\Notifications\PinDeEntrega;
+use App\Services\ReglaDeNegocio;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;

@@ -2,7 +2,6 @@
 
 namespace App\Services\Envios;
 
-use App\DTOs\Cotizacion;
 use App\Enums\EstadoEnvio;
 use App\Enums\EstadoPago;
 use App\Enums\TipoPaquete;

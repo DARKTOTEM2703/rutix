@@ -2,9 +2,9 @@
 
 namespace App\Integrations;
 
-use App\Contracts\PasarelaPago;
-use App\Exceptions\ReglaDeNegocio;
 use App\Models\Envio;
+use App\Services\Pagos\PasarelaPago;
+use App\Services\ReglaDeNegocio;
 use Stripe\StripeClient;
 
 class PasarelaStripe implements PasarelaPago

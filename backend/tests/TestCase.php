@@ -2,11 +2,11 @@
 
 namespace Tests;
 
-use App\Contracts\CalculadorDistancia;
 use App\Enums\EstadoCuenta;
 use App\Enums\Rol;
 use App\Models\Repartidor;
 use App\Models\User;
+use App\Services\Envios\CalculadorDistancia;
 use Database\Seeders\RolesPermisosSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;

@@ -2,12 +2,12 @@
 
 namespace App\Providers;
 
-use App\Contracts\CalculadorDistancia;
-use App\Contracts\PasarelaPago;
 use App\Enums\Rol;
 use App\Integrations\DistanciaLocationIq;
 use App\Integrations\PasarelaStripe;
 use App\Models\User;
+use App\Services\Envios\CalculadorDistancia;
+use App\Services\Pagos\PasarelaPago;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;

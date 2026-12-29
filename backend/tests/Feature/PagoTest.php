@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Contracts\PasarelaPago;
 use App\Enums\EstadoPago;
 use App\Enums\Rol;
 use App\Models\Envio;
+use App\Services\Pagos\PasarelaPago;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
