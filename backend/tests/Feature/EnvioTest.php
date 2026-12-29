@@ -2,12 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Enums\EstadoEnvio;
-use App\Enums\Rol;
+use App\Models\Enums\EstadoEnvio;
+use App\Models\Enums\Rol;
 use App\Models\Envio;
 use App\Models\User;
-use App\Notifications\EnvioActualizado;
-use App\Notifications\PinDeEntrega;
+use App\Services\Notificaciones\EnvioActualizado;
+use App\Services\Notificaciones\PinDeEntrega;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\DB;

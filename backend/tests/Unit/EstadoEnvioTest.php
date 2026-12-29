@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Enums\EstadoEnvio;
+use App\Models\Enums\EstadoEnvio;
 use PHPUnit\Framework\TestCase;
 
 class EstadoEnvioTest extends TestCase

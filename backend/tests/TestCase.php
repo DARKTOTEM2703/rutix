@@ -2,8 +2,8 @@
 
 namespace Tests;
 
-use App\Enums\EstadoCuenta;
-use App\Enums\Rol;
+use App\Models\Enums\EstadoCuenta;
+use App\Models\Enums\Rol;
 use App\Models\Repartidor;
 use App\Models\User;
 use App\Services\Envios\CalculadorDistancia;

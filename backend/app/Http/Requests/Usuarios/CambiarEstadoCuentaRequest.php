@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Usuarios;
 
-use App\Enums\EstadoCuenta;
+use App\Models\Enums\EstadoCuenta;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

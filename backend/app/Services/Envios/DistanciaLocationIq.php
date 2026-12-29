@@ -1,8 +1,7 @@
 <?php
 
-namespace App\Integrations;
+namespace App\Services\Envios;
 
-use App\Services\Envios\CalculadorDistancia;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;

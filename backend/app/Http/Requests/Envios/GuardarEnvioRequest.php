@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Envios;
 
-use App\Enums\TipoPaquete;
+use App\Models\Enums\TipoPaquete;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;

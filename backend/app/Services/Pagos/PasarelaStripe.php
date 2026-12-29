@@ -1,9 +1,8 @@
 <?php
 
-namespace App\Integrations;
+namespace App\Services\Pagos;
 
 use App\Models\Envio;
-use App\Services\Pagos\PasarelaPago;
 use App\Services\ReglaDeNegocio;
 use Illuminate\Support\Facades\Log;
 use Stripe\Checkout\Session;

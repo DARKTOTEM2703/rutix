@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Acceso;
 
-use App\Enums\EstadoCuenta;
 use App\Http\Controllers\Controller;
+use App\Models\Enums\EstadoCuenta;
 use App\Services\Acceso\SesionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

@@ -2,8 +2,8 @@
 
 namespace App\Services\Acceso;
 
-use App\Enums\EstadoCuenta;
-use App\Enums\Rol;
+use App\Models\Enums\EstadoCuenta;
+use App\Models\Enums\Rol;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;

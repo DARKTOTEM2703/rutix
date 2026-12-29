@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Envios;
 
-use App\Enums\EstadoEnvio;
+use App\Models\Enums\EstadoEnvio;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Policies;
+namespace App\Http\Policies;
 
-use App\Enums\EstadoEnvio;
+use App\Models\Enums\EstadoEnvio;
 use App\Models\Envio;
 use App\Models\User;
 

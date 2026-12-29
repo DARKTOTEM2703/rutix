@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Notifications;
+namespace App\Services\Notificaciones;
 
-use App\Enums\EstadoEnvio;
+use App\Models\Enums\EstadoEnvio;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;

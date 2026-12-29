@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Enums\EstadoCuenta;
-use App\Enums\Rol as RolEnum;
+use App\Models\Enums\EstadoCuenta;
+use App\Models\Enums\Rol as RolEnum;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;

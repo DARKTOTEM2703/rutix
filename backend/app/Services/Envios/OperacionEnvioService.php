@@ -2,12 +2,12 @@
 
 namespace App\Services\Envios;
 
-use App\Enums\EstadoEnvio;
-use App\Enums\EstadoPago;
+use App\Models\Enums\EstadoEnvio;
+use App\Models\Enums\EstadoPago;
 use App\Models\Envio;
 use App\Models\User;
-use App\Notifications\EnvioActualizado;
-use App\Notifications\PinDeEntrega;
+use App\Services\Notificaciones\EnvioActualizado;
+use App\Services\Notificaciones\PinDeEntrega;
 use App\Services\Pagos\PagoService;
 use App\Services\ReglaDeNegocio;
 use Illuminate\Support\Facades\DB;

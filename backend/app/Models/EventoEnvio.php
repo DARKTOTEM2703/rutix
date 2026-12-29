@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\EstadoEnvio;
+use App\Models\Enums\EstadoEnvio;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

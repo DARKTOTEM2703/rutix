@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Envios;
 
-use App\Enums\EstadoEnvio;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Envios\AsignarRepartidorRequest;
 use App\Http\Requests\Envios\CambiarEstadoEnvioRequest;
 use App\Http\Requests\Envios\EntregarEnvioRequest;
 use App\Http\Requests\Envios\UbicarEnvioRequest;
+use App\Models\Enums\EstadoEnvio;
 use App\Models\Envio;
 use App\Models\User;
 use App\Services\Envios\OperacionEnvioService;

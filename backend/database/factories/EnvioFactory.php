@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Enums\EstadoEnvio;
-use App\Enums\TipoPaquete;
+use App\Models\Enums\EstadoEnvio;
+use App\Models\Enums\TipoPaquete;
 use App\Models\Envio;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;

@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Usuarios;
 
-use App\Enums\EstadoCuenta;
-use App\Enums\Rol;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Usuarios\CambiarEstadoCuentaRequest;
 use App\Http\Resources\UsuarioResource;
+use App\Models\Enums\EstadoCuenta;
+use App\Models\Enums\Rol;
 use App\Models\User;
 use App\Services\Usuarios\UsuarioService;
 use Illuminate\Http\Request;

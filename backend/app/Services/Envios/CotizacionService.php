@@ -2,7 +2,7 @@
 
 namespace App\Services\Envios;
 
-use App\Enums\TipoPaquete;
+use App\Models\Enums\TipoPaquete;
 
 /** Única fuente del precio. El cliente nunca envía el costo. */
 class CotizacionService

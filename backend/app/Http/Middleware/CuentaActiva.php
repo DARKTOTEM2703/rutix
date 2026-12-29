@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Enums\EstadoCuenta;
+use App\Models\Enums\EstadoCuenta;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;

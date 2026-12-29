@@ -2,8 +2,8 @@
 
 namespace App\Services\Pagos;
 
-use App\Enums\EstadoEnvio;
-use App\Enums\EstadoPago;
+use App\Models\Enums\EstadoEnvio;
+use App\Models\Enums\EstadoPago;
 use App\Models\Envio;
 use App\Models\Pago;
 use App\Models\User;

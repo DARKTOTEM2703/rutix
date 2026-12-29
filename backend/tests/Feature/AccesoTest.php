@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Enums\EstadoCuenta;
-use App\Enums\Rol;
+use App\Models\Enums\EstadoCuenta;
+use App\Models\Enums\Rol;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;

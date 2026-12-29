@@ -2,7 +2,7 @@
 
 namespace App\Services\Notificaciones;
 
-use App\Enums\EstadoEnvio;
+use App\Models\Enums\EstadoEnvio;
 use App\Models\User;
 
 class NotificacionService

@@ -2,12 +2,14 @@
 
 namespace App\Providers;
 
-use App\Enums\Rol;
-use App\Integrations\DistanciaLocationIq;
-use App\Integrations\PasarelaStripe;
+use App\Http\Policies\EnvioPolicy;
+use App\Models\Enums\Rol;
+use App\Models\Envio;
 use App\Models\User;
 use App\Services\Envios\CalculadorDistancia;
+use App\Services\Envios\DistanciaLocationIq;
 use App\Services\Pagos\PasarelaPago;
+use App\Services\Pagos\PasarelaStripe;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -32,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
         // Detecta consultas N+1 y atributos inexistentes durante el desarrollo.
         Model::shouldBeStrict(! $this->app->isProduction());
         Password::defaults(fn () => Password::min(10)->letters()->numbers());
+
+        Gate::policy(Envio::class, EnvioPolicy::class);
 
         // Permisos con punto ("envios.crear") salen de la BD; el resto lo deciden las policies.
         Gate::before(function (User $user, string $habilidad): ?bool {

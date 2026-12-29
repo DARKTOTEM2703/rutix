@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Enums;
+namespace App\Models\Enums;
 
 /**
  * Los identificadores coinciden con la tabla `roles` del sistema anterior.

@@ -2,11 +2,11 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\EstadoCuenta;
-use App\Enums\EstadoEnvio;
-use App\Enums\EstadoPago;
-use App\Enums\Rol;
-use App\Enums\TipoPaquete;
+use App\Models\Enums\EstadoCuenta;
+use App\Models\Enums\EstadoEnvio;
+use App\Models\Enums\EstadoPago;
+use App\Models\Enums\Rol;
+use App\Models\Enums\TipoPaquete;
 use Illuminate\Console\Command;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;

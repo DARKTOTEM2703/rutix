@@ -2,7 +2,7 @@
 
 namespace App\Services\Finanzas;
 
-use App\Enums\EstadoPago;
+use App\Models\Enums\EstadoPago;
 use App\Models\Movimiento;
 use App\Models\Pago;
 use App\Models\User;
