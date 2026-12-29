@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\Enums\EstadoCuenta;
-use App\Models\Enums\Rol;
+use App\Enums\EstadoCuenta;
+use App\Enums\Rol;
 use App\Models\Envio;
 use App\Models\Repartidor;
 use App\Models\User;

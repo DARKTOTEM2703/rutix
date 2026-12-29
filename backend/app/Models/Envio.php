@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use App\Models\Enums\EstadoEnvio;
-use App\Models\Enums\EstadoPago;
-use App\Models\Enums\TipoPaquete;
+use App\Enums\EstadoEnvio;
+use App\Enums\EstadoPago;
+use App\Enums\TipoPaquete;
 use Database\Factories\EnvioFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
