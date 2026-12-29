@@ -17,23 +17,34 @@ class PagoService
 {
     public function __construct(private readonly PasarelaPago $pasarela) {}
 
+    /** Reutiliza la sesión que siga abierta: dos sesiones activas permitirían pagar dos veces. */
     public function iniciar(Envio $envio): string
     {
-        if ($envio->estado_pago === EstadoPago::Pagado) {
-            throw new ReglaDeNegocio('Este envío ya está pagado.');
-        }
-        if ($envio->estado === EstadoEnvio::Cancelado) {
-            throw new ReglaDeNegocio('No se puede pagar un envío cancelado.');
-        }
+        // El bloqueo evita que dos clics simultáneos creen una sesión cada uno.
+        return DB::transaction(function () use ($envio) {
+            $actual = Envio::query()->lockForUpdate()->findOrFail($envio->id);
 
-        $sesion = $this->pasarela->crearSesion($envio);
-        $envio->pagos()->create([
-            'sesion_externa' => $sesion['id'],
-            'monto_centavos' => $envio->costo_centavos,
-            'moneda' => 'mxn',
-        ]);
+            if ($actual->estado_pago === EstadoPago::Pagado) {
+                throw new ReglaDeNegocio('Este envío ya está pagado.');
+            }
+            if ($actual->estado === EstadoEnvio::Cancelado) {
+                throw new ReglaDeNegocio('No se puede pagar un envío cancelado.');
+            }
 
-        return $sesion['url'];
+            $abiertas = $this->sesionesAbiertas($actual);
+            if ($abiertas !== []) {
+                return reset($abiertas);
+            }
+
+            $sesion = $this->pasarela->crearSesion($actual);
+            $actual->pagos()->create([
+                'sesion_externa' => $sesion['id'],
+                'monto_centavos' => $actual->costo_centavos,
+                'moneda' => 'mxn',
+            ]);
+
+            return $sesion['url'];
+        });
     }
 
     /** Idempotente: Stripe puede entregar el mismo evento varias veces. */
@@ -84,6 +95,10 @@ class PagoService
             if ($actual->estado === EstadoEnvio::Cancelado) {
                 throw new ReglaDeNegocio('No se puede cobrar un envío cancelado.');
             }
+            // Si el cliente dejó abierta la página de pago, ya no debe poder usarla.
+            foreach (array_keys($this->sesionesAbiertas($actual)) as $sesion) {
+                $this->pasarela->cerrarSesion($sesion);
+            }
 
             $pago = new Pago(['sesion_externa' => 'manual-'.Str::uuid(), 'monto_centavos' => $actual->costo_centavos,
                 'moneda' => 'mxn', 'metodo' => $metodo, 'referencia' => $referencia]);
@@ -91,5 +106,28 @@ class PagoService
             $actual->forceFill(['estado_pago' => EstadoPago::Pagado, 'pagado_en' => now()])->save();
             $actual->registrarEvento($actor, "Pago registrado ({$metodo})");
         });
+    }
+
+    /**
+     * Sesiones que todavía se pueden pagar, de la más reciente a la más antigua.
+     *
+     * @return array<string, string> URL de pago por identificador de sesión
+     *
+     * @throws ReglaDeNegocio si alguna ya se pagó y solo falta el aviso de la pasarela
+     */
+    private function sesionesAbiertas(Envio $envio): array
+    {
+        $abiertas = [];
+        foreach ($envio->pagos()->where('estado', EstadoPago::Pendiente)->latest('id')->pluck('sesion_externa') as $id) {
+            $sesion = $this->pasarela->consultarSesion($id);
+            if ($sesion['estado'] === 'completada') {
+                throw new ReglaDeNegocio('Ya hay un pago en línea de este envío y se está confirmando.');
+            }
+            if ($sesion['estado'] === 'abierta') {
+                $abiertas[$id] = (string) $sesion['url'];
+            }
+        }
+
+        return $abiertas;
     }
 }

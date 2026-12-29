@@ -11,15 +11,34 @@ use Tests\TestCase;
 
 class PagoTest extends TestCase
 {
+    /** @var \ArrayObject<string, string> Estado de cada sesión en la pasarela simulada */
+    private \ArrayObject $sesiones;
+
     protected function setUp(): void
     {
         parent::setUp();
         config(['services.stripe.webhook_secret' => 'secreto-de-prueba']);
-        $this->app->instance(PasarelaPago::class, new class implements PasarelaPago
+        $this->app->instance(PasarelaPago::class, new class($this->sesiones = new \ArrayObject) implements PasarelaPago
         {
+            /** @param \ArrayObject<string, string> $sesiones */
+            public function __construct(private readonly \ArrayObject $sesiones) {}
+
             public function crearSesion(Envio $envio): array
             {
-                return ['id' => 'cs_prueba', 'url' => 'https://checkout.stripe.com/prueba'];
+                $n = count($this->sesiones) ?: '';
+                $this->sesiones["cs_prueba{$n}"] = 'abierta';
+
+                return ['id' => "cs_prueba{$n}", 'url' => "https://checkout.stripe.com/prueba{$n}"];
+            }
+
+            public function consultarSesion(string $id): array
+            {
+                return ['estado' => $this->sesiones[$id], 'url' => str_replace('cs_', 'https://checkout.stripe.com/', $id)];
+            }
+
+            public function cerrarSesion(string $id): void
+            {
+                $this->sesiones[$id] = 'vencida';
             }
         });
     }
@@ -71,6 +90,36 @@ class PagoTest extends TestCase
         $this->webhook(['currency' => 'usd'])->assertOk();
         $this->webhook(['payment_status' => 'unpaid'])->assertOk();
         $this->assertSame(EstadoPago::Pendiente, $e->refresh()->estado_pago);
+    }
+
+    public function test_volver_a_pagar_reutiliza_la_sesion_abierta(): void
+    {
+        $e = $this->envioConPago();
+        $url = "/api/envios/{$e->numero_rastreo}/pago";
+        $this->postJson($url)->assertOk()->assertJson(['url' => 'https://checkout.stripe.com/prueba']);
+        $this->assertSame(1, $e->pagos()->count());
+
+        $this->sesiones['cs_prueba'] = 'vencida';
+        $this->postJson($url)->assertOk()->assertJson(['url' => 'https://checkout.stripe.com/prueba1']);
+        $this->assertSame(2, $e->pagos()->count());
+    }
+
+    public function test_no_cobra_de_nuevo_mientras_se_confirma_el_pago(): void
+    {
+        $e = $this->envioConPago();
+        $this->sesiones['cs_prueba'] = 'completada';
+        $this->postJson("/api/envios/{$e->numero_rastreo}/pago")->assertStatus(422);
+        $this->actingAs($this->usuario(Rol::Contador))->postJson("/api/envios/{$e->numero_rastreo}/cobro", ['metodo' => 'efectivo'])->assertStatus(422);
+        $this->assertSame(1, $e->pagos()->count());
+        $this->assertSame(EstadoPago::Pendiente, $e->refresh()->estado_pago);
+    }
+
+    public function test_el_cobro_manual_cierra_la_sesion_en_linea(): void
+    {
+        $e = $this->envioConPago();
+        $this->actingAs($this->usuario(Rol::Contador))->postJson("/api/envios/{$e->numero_rastreo}/cobro", ['metodo' => 'efectivo'])->assertNoContent();
+        $this->assertSame('vencida', $this->sesiones['cs_prueba']);
+        $this->assertSame(EstadoPago::Pagado, $e->refresh()->estado_pago);
     }
 
     public function test_solo_el_cliente_paga_su_envio(): void
