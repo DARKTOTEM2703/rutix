@@ -19,7 +19,7 @@ class PasarelaStripe implements PasarelaPago
 
         $sesion = (new StripeClient($this->secreto))->checkout->sessions->create([
             'mode' => 'payment',
-            'payment_method_types' => ['card'],
+            'allowed_payment_method_types' => ['card'],
             'customer_email' => $envio->contacto_email,
             'client_reference_id' => $envio->numero_rastreo,
             'line_items' => [[
