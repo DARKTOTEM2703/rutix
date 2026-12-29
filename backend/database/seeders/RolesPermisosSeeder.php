@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Enums\Rol;
+use App\Enums\Rol;
 use App\Models\Permiso;
 use App\Models\Rol as RolModelo;
 use Illuminate\Database\Seeder;

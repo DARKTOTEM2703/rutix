@@ -17,32 +17,33 @@ Cuentas demo (solo `APP_ENV=local`): `administrador@demo.test`, `cliente@demo.te
 
 ## Dónde está cada cosa
 
-Son tres capas. Cada petición baja por ellas en orden: `Http` → `Services` → `Models`.
+Cada petición baja por las capas en orden: `Requests` → `Controllers` → `Services` → `Models`.
 
 ```
 app/
-├── Http/            1. ENTRADA: recibe, valida y responde
-│   ├── Controllers/    Llaman al servicio y responden. Sin reglas de negocio
-│   ├── Requests/       Validación y, cuando aplica, permiso
-│   ├── Resources/      Forma del JSON de respuesta
-│   ├── Policies/       Quién puede hacer qué con cada envío
-│   └── Middleware/     Cuenta activa y cabeceras de seguridad
-├── Services/        2. NEGOCIO: reglas, consultas, correos, Stripe y LocationIQ
-├── Models/          3. DATOS: tablas y relaciones (Eloquent)
-│   └── Enums/          Valores fijos: estados, roles y tipos
-├── Providers/       Arranque de Laravel: registra políticas y conecta interfaces
-└── Console/         Comando para importar los datos anteriores
+├── Controllers/     Reciben la petición, llaman al servicio y responden. Sin reglas de negocio
+├── Services/        Reglas de negocio, consultas y transacciones
+├── Models/          Tablas y relaciones (Eloquent)
+├── Requests/        Validación y, cuando aplica, permiso
+├── Resources/       Forma del JSON de respuesta
+├── Middleware/      Cuenta activa y cabeceras de seguridad
+├── Policies/        Quién puede hacer qué con cada envío
+├── Enums/           Valores fijos: estados, roles y tipos
+├── Integrations/    Stripe y LocationIQ, con sus interfaces
+├── Notifications/   Correos y avisos
+├── Console/         Comando para importar los datos anteriores
+└── Providers/       Arranque de Laravel: conecta interfaces con integraciones
 ```
 
-Fuera de `app/`: las tarifas están en `config/envios.php` y los permisos por rol en `database/seeders/RolesPermisosSeeder.php`.
+### Reglas para agregar código
 
-`Controllers`, `Requests` y `Services` se dividen en los mismos módulos, que también usa el frontend: `Acceso`, `Envios`, `Pagos`, `Usuarios`, `Finanzas` y `Notificaciones`.
+1. Cada tipo de archivo va en su carpeta, sin subcarpetas por tema. El tema va en el nombre: `EnvioController`, `EnvioService`, `GuardarEnvioRequest`.
+2. Un controlador no consulta la base ni decide reglas: llama a un servicio.
+3. Un servicio no conoce la petición HTTP: recibe datos ya validados.
+4. Todo servicio externo entra por `Integrations`, detrás de una interfaz.
+5. `php artisan make:controller` y `make:request` crean los archivos en `app/Http`. Indica la ruta completa: `php artisan make:controller /App/Controllers/NuevoController`.
 
-```
-app/Http/Requests/Envios/GuardarEnvioRequest.php
-app/Http/Controllers/Envios/EnvioController.php
-app/Services/Envios/EnvioService.php
-```
+Las tarifas están en `config/envios.php` y los permisos por rol en `database/seeders/RolesPermisosSeeder.php`.
 
 No hay capa de repositorios: Eloquent ya cumple esa función.
 
