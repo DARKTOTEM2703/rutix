@@ -21,8 +21,9 @@ class EnvioFactory extends Factory
             'contacto_nombre' => fake()->name(),
             'contacto_email' => fake()->safeEmail(),
             'contacto_telefono' => '9990000000',
-            'origen' => fake()->address(),
-            'destino' => fake()->address(),
+            // Faker no tiene direcciones de México: se arman a mano.
+            'origen' => fake()->numerify('Calle ## #### x ## y ##, Centro, 97000 Mérida, Yucatán'),
+            'destino' => fake()->numerify('Calle ## #### x ## y ##, García Ginerés, 97070 Mérida, Yucatán'),
             'descripcion' => 'Paquete de prueba',
             'tipo_paquete' => TipoPaquete::Pequeno,
             'peso_kg' => 2,
