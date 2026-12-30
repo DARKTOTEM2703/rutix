@@ -68,7 +68,7 @@ El costo, el estado, el pago y el rol nunca se toman de un formulario.
 
 ## Varias empresas (en desarrollo)
 
-Con `EMPRESAS_DOMINIO`, `acme.dominio` entra a la empresa acme. `php artisan empresa:crear slug "Nombre"` crea el esquema y el usuario de una empresa; `empresa:migrar` actualiza todas. El plan está en [`docs/plan-multiempresa.md`](../docs/plan-multiempresa.md).
+Con `EMPRESAS_DOMINIO`, `acme.dominio` entra a la empresa acme. `php artisan empresa:crear slug "Nombre"` crea el esquema y el usuario de una empresa; `empresa:migrar` actualiza todas.
 
 ## Importar los datos anteriores
 
@@ -105,4 +105,4 @@ En producción, `TRUSTED_PROXIES` debe tener la IP del servidor de Next.js. Next
 
 ## Pendiente
 
-Lo que falta migrar y el paso a Google Cloud están en [`docs/plan-migracion.md`](../docs/plan-migracion.md). Los reembolsos se hacen a mano en Stripe.
+Cobro por empresa y publicación por subdominios. Los reembolsos se hacen a mano en Stripe.

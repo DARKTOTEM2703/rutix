@@ -3,7 +3,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# La API corre en el mismo servicio (ver docs/desplegar-google-cloud.md). Se fija al compilar.
+# La API corre en el mismo servicio. Se fija al compilar.
 ENV EMPAQUETAR=1 BACKEND_URL=http://127.0.0.1:8000
 RUN npm run build
 
