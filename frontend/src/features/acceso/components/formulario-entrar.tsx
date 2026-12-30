@@ -1,5 +1,6 @@
 "use client"
 
+import { NombreMarca } from "@/features/empresa/components/nombre-marca"
 import { AlertCircle, KeyRound } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -39,7 +40,7 @@ export function FormularioEntrar({ aviso }: { aviso?: string }) {
             <KeyRound aria-hidden="true" className="size-5" />
           </div>
           <h1 className="text-2xl">Bienvenido de nuevo</h1>
-          <p className="text-sm text-muted-foreground">Ingresa a tu cuenta de Rutix para gestionar tus envíos</p>
+          <p className="text-sm text-muted-foreground">Ingresa a tu cuenta de <NombreMarca /> para gestionar tus envíos</p>
         </div>
 
         {aviso && (

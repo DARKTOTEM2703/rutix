@@ -1,5 +1,6 @@
 "use client"
 
+import { NombreMarca } from "@/features/empresa/components/nombre-marca"
 import { Package, Truck, UserPlus } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -30,7 +31,7 @@ export function FormularioRegistro({ inicial }: { inicial: "cliente" | "repartid
           <div className="mx-auto mb-1 flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <UserPlus aria-hidden="true" className="size-5" />
           </div>
-          <h1 className="text-2xl">Crea tu cuenta en Rutix</h1>
+          <h1 className="text-2xl">Crea tu cuenta en <NombreMarca /></h1>
           <p className="text-sm text-muted-foreground">Elige cómo deseas usar la plataforma</p>
         </div>
 

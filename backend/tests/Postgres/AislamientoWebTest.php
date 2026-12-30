@@ -4,6 +4,7 @@ namespace Tests\Postgres;
 
 use App\Integrations\CalculadorDistancia;
 use App\Models\Empresa;
+use App\Services\ContextoEmpresa;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
@@ -142,5 +143,56 @@ class AislamientoWebTest extends TestCase
         $this->assertSame(2, DB::connection($b->slug)->table('users')->value('rol_id'));
         $this->assertSame(1, Artisan::call('usuario:administrador', ['correo' => 'nadie@example.com', '--empresa' => $a->slug]));
         $this->assertSame('pgsql', config('database.default'));
+    }
+
+    public function test_cada_empresa_tiene_su_nombre_logo_tarifas_y_correo(): void
+    {
+        [$a, $b] = $this->dos();
+        $sa = $this->alta($a, 'Ana');
+        $sb = $this->alta($b, 'Ana');
+        DB::connection($a->slug)->table('users')->update(['rol_id' => 1, 'email_verified_at' => now()]);
+        DB::connection($b->slug)->table('users')->update(['email_verified_at' => now()]);
+        $datos = ['nombre' => 'Paquetería Acme', 'correo' => 'hola@acme.test', 'tarifas' => ['base' => 100, 'por_km' => 1, 'por_kg' => 0, 'seguro' => 10, 'urgente' => 50,
+            'factores' => ['documento' => 1, 'paquete_pequeno' => 1, 'paquete_mediano' => 1, 'paquete_grande' => 1, 'carga_voluminosa' => 1]]];
+
+        // Solo su administrador; un cliente de otra empresa no puede.
+        $this->en($b, 'POST', '/api/empresa', $datos, $sb)->assertForbidden();
+        $this->en($b, 'GET', '/api/empresa', [], $sa)->assertUnauthorized();
+        app('auth')->forgetGuards();
+        $this->defaultCookies = [];
+        $this->unencryptedCookies = $sa;
+        $this->withCredentials()->post('/api/empresa', [...$datos, 'logo' => UploadedFile::fake()->image('logo.png')], ['X-Forwarded-Host' => "{$a->slug}.rutix.test", 'Accept' => 'application/json'])->assertNoContent();
+        $this->en($a, 'POST', '/api/empresa', [...$datos, 'tarifas' => [...$datos['tarifas'], 'base' => -1, 'extra' => 1]], $sa)->assertStatus(422);
+
+        $marca = $this->en($a, 'GET', '/api/sesion')->assertJsonPath('marca.nombre', 'Paquetería Acme')->assertJsonPath('marca.seguro', 10)->assertJsonPath('marca.urgente', 50)->json('marca.logo');
+        $this->assertStringStartsWith('/api/marca/logo?v=', $marca);
+        $this->en($a, 'GET', '/api/marca/logo')->assertOk();
+        $this->en($b, 'GET', '/api/marca/logo')->assertNotFound();
+        $this->en($b, 'GET', '/api/sesion')->assertJsonPath('marca.nombre', 'Beta')->assertJsonPath('marca.logo', null)->assertJsonPath('marca.seguro', 5);
+
+        $this->app->instance(CalculadorDistancia::class, new class implements CalculadorDistancia
+        {
+            public function kilometros(string $origen, string $destino): ?float
+            {
+                return 10.0;
+            }
+        });
+        $envio = ['contacto_nombre' => 'Ana', 'contacto_email' => 'r@example.com', 'contacto_telefono' => '9991234567', 'origen' => 'Calle 1 número 2, Mérida', 'destino' => 'Calle 3 número 4, Cancún', 'descripcion' => 'Libros', 'tipo_paquete' => 'documento', 'peso_kg' => 2, 'valor_declarado' => 0];
+        $this->en($a, 'POST', '/api/envios/cotizar', $envio, $sa)->assertJsonPath('costo_centavos', 11000);
+        $this->en($b, 'POST', '/api/envios/cotizar', $envio, $sb)->assertJsonPath('costo_centavos', 16000);
+
+        $contexto = app(ContextoEmpresa::class);
+        $contexto->entrar($contexto->buscar($a->slug));
+        $this->assertSame(['Paquetería Acme', 'hola@acme.test'], [config('mail.from.name'), config('mail.reply_to.address')]);
+        $contexto->salir();
+        $this->assertNull(config('mail.reply_to'));
+        $this->assertSame('pgsql', config('database.default'));
+    }
+
+    public function test_sin_subdominio_no_hay_ajustes_de_empresa(): void
+    {
+        config(['empresas.dominio' => 'rutix.test']);
+        $this->getJson('/api/marca/logo')->assertNotFound();
+        $this->getJson('/api/sesion')->assertJsonPath('marca.configurable', false);
     }
 }

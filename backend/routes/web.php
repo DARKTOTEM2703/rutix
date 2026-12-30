@@ -2,6 +2,7 @@
 
 use App\Controllers\AsistenteController;
 use App\Controllers\CuentaController;
+use App\Controllers\EmpresaController;
 use App\Controllers\EnvioController;
 use App\Controllers\ExpedienteController;
 use App\Controllers\FinanzaController;
@@ -24,6 +25,7 @@ Route::post('webhooks/stripe', StripeWebhookController::class)->name('webhooks.s
 Route::prefix('api')->middleware('throttle:api')->group(function () {
     Route::get('sesion', [SesionController::class, 'show'])->name('sesion.ver');
     Route::post('asistente', AsistenteController::class)->middleware('throttle:asistente')->name('asistente');
+    Route::get('marca/logo', [EmpresaController::class, 'logo'])->name('marca.logo');
     Route::get('rastreo/{numero}', RastreoController::class)->where('numero', '[A-Za-z0-9-]{3,20}')->middleware('throttle:rastreo')->name('rastreo');
     Route::get('correo/verificar/{id}/{hash}', [CuentaController::class, 'verificar'])->whereNumber('id')->middleware('signed:relative')->name('verification.verify');
 
@@ -71,6 +73,8 @@ Route::prefix('api')->middleware('throttle:api')->group(function () {
         Route::get('usuarios/{usuario}/documentos/{documento}', [ExpedienteController::class, 'documento']);
         Route::get('expediente', [ExpedienteController::class, 'propio']);
         Route::post('expediente', [ExpedienteController::class, 'store'])->middleware('throttle:cotizar');
+        Route::get('empresa', [EmpresaController::class, 'show']);
+        Route::post('empresa', [EmpresaController::class, 'update']);
         Route::get('finanzas', [FinanzaController::class, 'index']);
         Route::post('finanzas', [FinanzaController::class, 'store']);
     });

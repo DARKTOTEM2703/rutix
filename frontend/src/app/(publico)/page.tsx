@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 
+import { NombreMarca } from "@/features/empresa/components/nombre-marca"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -100,7 +101,7 @@ export default function Inicio() {
       <section aria-labelledby="como" className="flex flex-col gap-8">
         <div className="flex flex-col gap-2">
           <span className="text-xs font-bold tracking-wider text-primary uppercase">Proceso simple</span>
-          <h2 id="como" className="text-2xl font-bold sm:text-3xl">Cómo funciona Rutix</h2>
+          <h2 id="como" className="text-2xl font-bold sm:text-3xl">Cómo funciona <NombreMarca /></h2>
         </div>
 
         <ol className="grid gap-6 md:grid-cols-3">

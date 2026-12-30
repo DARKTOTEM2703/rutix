@@ -11,6 +11,7 @@ use App\Integrations\ModeloLenguaje;
 use App\Integrations\PasarelaPago;
 use App\Integrations\PasarelaStripe;
 use App\Models\User;
+use App\Services\ContextoEmpresa;
 use App\Services\Limitadores;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -27,6 +28,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(CalculadorDistancia::class, fn () => new DistanciaLocationIq(config('services.locationiq.key')));
+        // La misma instancia en el middleware y en quien pregunte qué empresa es.
+        $this->app->singleton(ContextoEmpresa::class);
         $this->app->bind(ModeloLenguaje::class, fn () => new GeminiAgentPlatform(
             (string) config('asistente.proyecto'), config('asistente.region'), config('asistente.modelo'), config('asistente.tokens_respuesta'),
         ));

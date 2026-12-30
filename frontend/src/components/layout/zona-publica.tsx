@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { useSesion } from "@/features/acceso/hooks/use-sesion"
 import { cn } from "@/lib/utils"
 
+import { NombreMarca } from "@/features/empresa/components/nombre-marca"
 import { Logo } from "./logo"
 
 export function ZonaPublica({ children }: { children: React.ReactNode }) {
@@ -48,7 +49,7 @@ export function ZonaPublica({ children }: { children: React.ReactNode }) {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-2 font-semibold text-foreground">
               <ShieldCheck aria-hidden="true" className="size-4 text-primary" />
-              <span>Rutix · Logística y rastreo verificados</span>
+              <span><NombreMarca /> · Logística y rastreo verificados</span>
             </div>
             <p className="text-xs">Cotización transparente, seguimiento en tiempo real y entrega confirmada con PIN.</p>
           </div>

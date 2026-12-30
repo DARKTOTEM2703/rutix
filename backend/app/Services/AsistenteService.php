@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 /**
- * Responde dudas sobre Rutix. El modelo no toca la base: solo pide datos con dos herramientas,
+ * Responde dudas sobre la paquetería. El modelo no toca la base: solo pide datos con dos herramientas,
  * que devuelven número, estado y fechas. Nunca direcciones, contactos, PIN ni pagos.
  */
 class AsistenteService
@@ -136,9 +136,11 @@ class AsistenteService
         $urgente = round(($tarifas['recargo_urgente'] - 1) * 100);
         $sesion = $usuario ? 'La persona inició sesión: puedes consultar sus envíos recientes.' : 'La persona no ha iniciado sesión: para ver sus envíos debe entrar a su cuenta.';
 
+        $nombre = (string) config('app.name');
+
         return <<<TXT
-        Eres el asistente de Rutix, una plataforma de paquetería en México. Responde en español, en texto simple sin Markdown y en menos de 80 palabras.
-        Solo respondes sobre Rutix. Si preguntan otra cosa, dilo y ofrece ayuda con envíos.
+        Eres el asistente de {$nombre}, una plataforma de paquetería en México. Responde en español, en texto simple sin Markdown y en menos de 80 palabras.
+        Solo respondes sobre {$nombre}. Si preguntan otra cosa, dilo y ofrece ayuda con envíos.
         {$sesion}
 
         Lo que sabes:

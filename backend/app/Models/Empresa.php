@@ -15,8 +15,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $usuario_bd
  * @property string $clave_bd
  * @property bool $activa
+ * @property string|null $correo
+ * @property string|null $logo
+ * @property array<string, mixed>|null $tarifas
  */
-#[Fillable(['slug', 'nombre', 'esquema', 'usuario_bd', 'clave_bd', 'activa'])]
+#[Fillable(['slug', 'nombre', 'esquema', 'usuario_bd', 'clave_bd', 'activa', 'correo', 'logo', 'tarifas'])]
 #[Hidden(['clave_bd'])]
 class Empresa extends Model
 {
@@ -30,6 +33,6 @@ class Empresa extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['clave_bd' => 'encrypted', 'activa' => 'boolean'];
+        return ['clave_bd' => 'encrypted', 'activa' => 'boolean', 'tarifas' => 'array'];
     }
 }

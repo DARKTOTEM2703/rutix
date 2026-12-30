@@ -8,6 +8,8 @@ import { Campo, Casilla, Formulario, Opciones } from "@/components/common/formul
 import { Card } from "@/components/ui/card"
 import { reducirImagen } from "@/lib/imagen"
 
+import { useMarca } from "@/features/empresa/hooks/use-marca"
+
 import { useMiExpediente } from "../hooks/use-expediente"
 import { enviarExpediente } from "../services/expediente.service"
 import { DatosExpediente } from "./datos-expediente"
@@ -19,6 +21,7 @@ const fotos = [["foto", "Foto de tu rostro", "user"], ["identificacion", "Identi
 
 export function FormularioExpediente() {
   const { data, error, mutate } = useMiExpediente()
+  const marca = useMarca()
   const [elegido, setElegido] = useState<string | null>(null)
 
   if (error && !data) return <Fallo error={error} reintentar={() => mutate()} />
@@ -152,7 +155,7 @@ export function FormularioExpediente() {
         </div>
 
         <Card className="p-4">
-          <Casilla nombre="consentimiento" etiqueta="Autorizo que Rutix use estos datos y fotos para revisar mi solicitud de repartidor." required />
+          <Casilla nombre="consentimiento" etiqueta={`Autorizo que ${marca.nombre} use estos datos y fotos para revisar mi solicitud de repartidor.`} required />
         </Card>
       </Formulario>
     </div>
