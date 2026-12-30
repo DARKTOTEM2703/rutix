@@ -85,7 +85,7 @@ No public demo linked. Screenshots with fictitious data in [`docs/capturas/`](do
 - One Postgres user per company, so the database itself denies cross-company access.
 - External services behind interfaces, so tests run without them.
 
-The first PHP version was rewritten because of security flaws; its history is not part of this repository.
+The first PHP version was rewritten because of security flaws; its code is no longer in the current version, only in the history (`legado/` folder).
 
 ## Limitations
 

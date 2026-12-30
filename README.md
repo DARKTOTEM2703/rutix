@@ -113,7 +113,7 @@ Sin demo pública enlazada. Capturas con datos ficticios en [`docs/capturas/`](d
 | Esquema y usuario de Postgres por empresa | La base niega el acceso cruzado aunque el código falle | Hay que guardar cifrada una contraseña por empresa y migrar cada esquema |
 | Integraciones detrás de interfaces | Probar sin servicios reales | Más archivos |
 
-La primera versión, en PHP, se reescribió por completo por fallas de seguridad; su historial no forma parte de este repositorio. El comando `legado:importar` migra datos desde aquel esquema.
+La primera versión, en PHP, se reescribió por completo por fallas de seguridad; su código ya no está en la versión actual, solo en el historial (carpeta `legado/`). El comando `legado:importar` migra datos desde aquel esquema.
 
 ## Limitaciones
 
