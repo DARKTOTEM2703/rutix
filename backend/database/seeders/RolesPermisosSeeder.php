@@ -29,7 +29,7 @@ class RolesPermisosSeeder extends Seeder
     public static function matriz(): array
     {
         return [
-            Rol::Administrador->value => [...self::ENVIOS, 'envios.eliminar', ...self::BODEGA, ...self::REPARTIDORES, ...self::CLIENTES, ...self::DINERO, ...self::PWA, 'sistema.ver_logs', 'sistema.usuarios'],
+            Rol::Administrador->value => [...self::ENVIOS, 'envios.eliminar', ...self::BODEGA, ...self::REPARTIDORES, ...self::CLIENTES, ...self::DINERO, ...self::PWA, 'sistema.ver_logs', 'sistema.usuarios', 'sistema.empresa'],
             Rol::Cliente->value => ['envios.ver', 'envios.crear', 'pwa.tracking'],
             Rol::Repartidor->value => ['envios.ver', 'envios.cambiar_estado', ...self::PWA],
             Rol::Bodeguista->value => ['envios.ver', 'envios.cambiar_estado', ...self::BODEGA, 'pwa.escanear'],

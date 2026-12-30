@@ -144,7 +144,7 @@ class AccesoTest extends TestCase
 
     public function test_toda_ruta_privada_exige_sesion(): void
     {
-        $publicas = ['asistente', 'rastreo', 'sesion.ver', 'webhooks.stripe', 'verification.verify'];
+        $publicas = ['marca.logo', 'asistente', 'rastreo', 'sesion.ver', 'webhooks.stripe', 'verification.verify'];
         $revisadas = 0;
         foreach (app('router')->getRoutes() as $ruta) {
             if (! str_starts_with((string) $ruta->getActionName(), 'App\\') || in_array($ruta->getName(), $publicas, true)) {

@@ -21,13 +21,22 @@ class ContextoEmpresa
     private const CLAVES = [
         'database.default', 'database.connections.empresa', 'session.driver', 'session.connection', 'session.domain',
         'cache.default', 'queue.default', 'filesystems.disks.local.root', 'app.frontend_url', 'asistente.almacen_global',
+        'app.name', 'mail.from.name', 'mail.reply_to', 'envios.tarifas', 'envios.prefijo_rastreo',
         'services.google.client_id', 'services.google.redirect', 'services.stripe.secret', 'services.stripe.webhook_secret',
     ];
 
     /** @var array<string, mixed> */
     private array $anterior = [];
 
+    private ?Empresa $actual = null;
+
     public function __construct(private readonly EmpresaService $empresas) {}
+
+    /** La empresa de la petición en curso; null en la instalación de una sola empresa. */
+    public function actual(): ?Empresa
+    {
+        return $this->actual;
+    }
 
     /** La empresa activa del subdominio, o null si no existe. */
     public function buscar(string $slug): ?Empresa
@@ -59,11 +68,18 @@ class ContextoEmpresa
             // El tope de gasto del asistente es de todas las empresas juntas.
             'asistente.almacen_global' => 'central',
             // Pendientes: Google no admite comodines de retorno y cada empresa cobrará con su Stripe.
+            // Con su nombre salen los correos y el asistente; las respuestas llegan a su correo.
+            'app.name' => $empresa->nombre,
+            'mail.from.name' => $empresa->nombre,
+            'mail.reply_to' => $empresa->correo ? ['address' => $empresa->correo, 'name' => $empresa->nombre] : null,
+            'envios.tarifas' => [...config('envios.tarifas'), ...($empresa->tarifas ?? [])],
+            'envios.prefijo_rastreo' => strtoupper(substr(str_replace('_', '', $empresa->slug), 0, 7)),
             'services.google.client_id' => null,
             'services.google.redirect' => "{$frontend}/api/auth/google/callback",
             'services.stripe.secret' => null,
             'services.stripe.webhook_secret' => null,
         ]);
+        $this->actual = $empresa;
         $this->reiniciar();
     }
 
@@ -74,6 +90,7 @@ class ContextoEmpresa
         }
         config($this->anterior);
         $this->anterior = [];
+        $this->actual = null;
         $this->reiniciar();
     }
 
@@ -82,6 +99,8 @@ class ContextoEmpresa
     {
         DB::purge(self::CONEXION);
         Storage::forgetDisk('local');
+        app('mail.manager')->forgetMailers();
+        app()->forgetInstance('mailer');
         app('cache')->forgetDriver(['database', 'central']);
         app()->forgetInstance('cache.store');
         app()->forgetInstance('session');

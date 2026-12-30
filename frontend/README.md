@@ -16,7 +16,7 @@ src/
 │   ├── (publico)/       Inicio, rastreo, acceso y registro
 │   └── (privado)/       Panel, envíos, escáner, cuentas, finanzas y avisos
 ├── features/            Un módulo por tema
-│   ├── acceso/  envios/  pagos/  usuarios/  expedientes/  finanzas/  notificaciones/  asistente/
+│   ├── acceso/  envios/  pagos/  usuarios/  expedientes/  finanzas/  notificaciones/  asistente/  empresa/
 │   │   ├── components/  Pantallas y piezas del módulo
 │   │   ├── hooks/       Datos que la pantalla mantiene al día (SWR)
 │   │   ├── services/    Llamadas puntuales a la API

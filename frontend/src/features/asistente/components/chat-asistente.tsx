@@ -1,5 +1,6 @@
 "use client"
 
+import { NombreMarca } from "@/features/empresa/components/nombre-marca"
 import { Bot, Sparkles } from "lucide-react"
 import { useState } from "react"
 
@@ -36,7 +37,7 @@ export function ChatAsistente() {
             <Bot aria-hidden="true" className="size-5" />
           </div>
           <div>
-            <h2 id="asistente" className="text-base font-bold">Asistente Rutix</h2>
+            <h2 id="asistente" className="text-base font-bold">Asistente <NombreMarca /></h2>
             <p className="text-xs text-muted-foreground">Respuestas inmediatas sobre envíos y rastreo</p>
           </div>
         </div>

@@ -10,12 +10,15 @@ import { Card } from "@/components/ui/card"
 import { pesos } from "@/lib/formato"
 import { reducirImagen } from "@/lib/imagen"
 
+import { useMarca } from "@/features/empresa/hooks/use-marca"
+
 import { cotizarEnvio, crearEnvio } from "../services/envio.service"
 
 const direccion = "Calle, número, colonia, C.P., ciudad y estado."
 
 export function FormularioEnvio() {
   const router = useRouter()
+  const marca = useMarca()
   const [costo, setCosto] = useState<string | null>(null)
 
   return (
@@ -90,8 +93,8 @@ export function FormularioEnvio() {
               </div>
               <Area nombre="notas" etiqueta="Instrucciones adicionales" rows={2} maxLength={1000} />
               <div className="rounded-xl border bg-muted/35 p-2">
-                <Casilla nombre="asegurado" etiqueta="Asegurar carga (+5% del valor declarado)" />
-                <Casilla nombre="urgente" etiqueta="Prioridad urgente (+25% adicional)" />
+                <Casilla nombre="asegurado" etiqueta={`Asegurar carga (+${marca.seguro}% del valor declarado)`} />
+                <Casilla nombre="urgente" etiqueta={`Prioridad urgente (+${marca.urgente}% adicional)`} />
               </div>
             </fieldset>
           </Card>

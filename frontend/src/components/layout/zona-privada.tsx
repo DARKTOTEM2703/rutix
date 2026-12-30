@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  Building2,
   Bell,
   FileCheck2,
   HelpCircle,
@@ -39,7 +40,7 @@ export function ZonaPrivada({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const ruta = usePathname()
   const { mutate } = useSWRConfig()
-  const { usuario, cargando, error, recargar, puede } = useSesion()
+  const { usuario, marca, cargando, error, recargar, puede } = useSesion()
   const sinLeer = useAvisosSinLeer(usuario !== null)
   const [reenvio, setReenvio] = useState("")
   const [menuAbierto, setMenuAbierto] = useState(false)
@@ -63,6 +64,7 @@ export function ZonaPrivada({ children }: { children: React.ReactNode }) {
     { href: "/cuentas", texto: "Cuentas", icono: Users, ver: puede("clientes.ver") || puede("repartidores.ver") },
     { href: "/finanzas", texto: "Finanzas", icono: Wallet, ver: puede("finanzas.ver_movimientos") },
     { href: "/avisos", texto: "Avisos", icono: Bell, ver: true, contador: sinLeer },
+    { href: "/empresa", texto: "Mi empresa", icono: Building2, ver: marca?.configurable && puede("sistema.empresa") },
     { href: "/perfil", texto: "Mi perfil", icono: UserCircle, ver: true },
     { href: "/ayuda", texto: "Ayuda e IA", icono: HelpCircle, ver: true },
   ].filter((item) => item.ver)

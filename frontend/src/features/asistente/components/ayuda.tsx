@@ -1,10 +1,14 @@
+"use client"
+
 import { ChevronDown, HelpCircle } from "lucide-react"
+
+import { useMarca } from "@/features/empresa/hooks/use-marca"
 
 import { ChatAsistente } from "./chat-asistente"
 
-const preguntas = [
+const preguntas = (seguro: number, urgente: number) => [
   ["¿Cómo registro un envío?", "Crea tu cuenta, confirma tu correo y entra a «Nuevo envío». Con «Calcular costo» ves el precio antes de confirmar."],
-  ["¿Cómo se calcula el costo?", "Depende de la distancia, el peso y el tipo de paquete. El seguro suma 5% del valor declarado y lo urgente cuesta 25% más."],
+  ["¿Cómo se calcula el costo?", "Depende de la distancia, el peso y el tipo de paquete. El seguro suma " + seguro + "% del valor declarado y lo urgente cuesta " + urgente + "% más."],
   ["¿Cómo pago?", "Con tarjeta desde el detalle del envío. También puedes pagar en efectivo o por transferencia con nuestro personal."],
   ["¿Dónde va mi paquete?", "Escribe tu número de rastreo en la página de inicio. No necesitas una cuenta."],
   ["¿Qué es el PIN de entrega?", "Son 6 dígitos que llegan al correo de quien recibe cuando el paquete sale a entrega. Dáselo al repartidor solo cuando tengas el paquete en tus manos."],
@@ -14,6 +18,8 @@ const preguntas = [
 ]
 
 export function Ayuda() {
+  const { seguro, urgente } = useMarca()
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
@@ -33,7 +39,7 @@ export function Ayuda() {
             Preguntas frecuentes
           </h2>
           <div className="divide-y">
-            {preguntas.map(([pregunta, respuesta]) => (
+            {preguntas(seguro, urgente).map(([pregunta, respuesta]) => (
               <details key={pregunta} className="group">
                 <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3.5 text-sm font-semibold transition-colors hover:bg-muted/40 [&::-webkit-details-marker]:hidden">
                   <span>{pregunta}</span>
