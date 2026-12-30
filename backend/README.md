@@ -66,6 +66,10 @@ No hay capa de repositorios: Eloquent ya cumple esa función.
 
 El costo, el estado, el pago y el rol nunca se toman de un formulario.
 
+## Varias empresas (en desarrollo)
+
+`php artisan empresa:crear slug "Nombre"` crea el esquema y el usuario de una empresa; `empresa:migrar` actualiza todas. El plan está en [`docs/plan-multiempresa.md`](../docs/plan-multiempresa.md).
+
 ## Importar los datos anteriores
 
 Con una base destino vacía y los roles sembrados (`php artisan db:seed --class=RolesPermisosSeeder`), configura `LEGADO_DB_*` y ejecuta:
