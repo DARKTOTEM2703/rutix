@@ -12,8 +12,8 @@ spec:
         run.googleapis.com/execution-environment: gen2
         run.googleapis.com/container-dependencies: '{"web":["api"]}'
     spec:
-      serviceAccountName: rutix@PROYECTO.iam.gserviceaccount.com
-      containerConcurrency: 40
+      serviceAccountName: rutix-app@PROYECTO.iam.gserviceaccount.com
+      containerConcurrency: 16 # la API atiende 8 a la vez
       containers:
         - name: web
           image: REGION-docker.pkg.dev/PROYECTO/rutix/web
