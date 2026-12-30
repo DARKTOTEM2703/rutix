@@ -20,7 +20,7 @@ export function FormularioExpediente() {
   const { data, error, mutate } = useMiExpediente()
   const [elegido, setElegido] = useState<string | null>(null)
 
-  if (error) return <Fallo error={error} reintentar={() => mutate()} />
+  if (error && !data) return <Fallo error={error} reintentar={() => mutate()} />
   if (!data) return <Cargando />
 
   const { usuario, expediente: e } = data

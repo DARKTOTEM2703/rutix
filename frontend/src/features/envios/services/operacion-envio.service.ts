@@ -10,3 +10,5 @@ export const confirmarEntrega = (numero: string, datos: FormData) => api(`${ruta
 
 export const actualizarUbicacion = (numero: string, datos: { lat: number; lng: number }) =>
   api(`${rutaEnvio(numero)}/ubicacion`, { metodo: "PUT", datos })
+
+export const reenviarPin = (numero: string) => api(`${rutaEnvio(numero)}/pin`, { metodo: "POST" })

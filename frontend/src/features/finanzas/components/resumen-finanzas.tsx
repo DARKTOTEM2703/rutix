@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
 
 import { Cargando, Fallo } from "@/components/common/estado-carga"
@@ -16,7 +17,7 @@ export function ResumenFinanzas() {
   const [mes, setMes] = useState("")
   const { data, error, mutate } = useFinanzas(mes)
 
-  if (error) return <Fallo error={error} reintentar={() => mutate()} />
+  if (error && !data) return <Fallo error={error} reintentar={() => mutate()} />
   if (!data) return <Cargando />
   const r = data.resumen
 
@@ -31,6 +32,10 @@ export function ResumenFinanzas() {
           <div key={k} className="flex flex-col-reverse justify-end bg-card p-5"><dt>{k}</dt><dd className="text-2xl font-semibold tabular-nums">{pesos(v)}</dd></div>
         ))}
       </dl>
+      {data.por_reembolsar.length > 0 && <Card aria-labelledby="reembolsos"><h2 id="reembolsos">Reembolsos pendientes</h2>
+        <ul className="flex flex-col gap-2">{data.por_reembolsar.map((e) => (
+          <li key={e.numero}><Link className="text-primary underline" href={`/envios/${e.numero}`}>{e.numero}</Link>: {pesos(e.costo_centavos)}</li>
+        ))}</ul></Card>}
       <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
         {data.movimientos.length === 0 ? <p>No hay otros movimientos este mes.</p> : (
           <div className="tabla" tabIndex={0} role="region" aria-labelledby="t-mov"><table>

@@ -14,7 +14,7 @@ export function PanelEnvios() {
   return (
     <>
       <div><h1>Hola, {usuario?.nombre}</h1><p className="text-muted-foreground">{usuario?.rol_etiqueta}</p></div>
-      {error ? <Fallo error={error} reintentar={() => mutate()} /> : !data ? <Cargando /> : (
+      {error && !data ? <Fallo error={error} reintentar={() => mutate()} /> : !data ? <Cargando /> : (
         <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-4">
           {data.estados.map((e) => (
             <li key={e.clave} className="bg-card">

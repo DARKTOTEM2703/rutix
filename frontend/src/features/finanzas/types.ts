@@ -10,5 +10,6 @@ export type Movimiento = {
 export type ResumenMensual = {
   mes: string
   resumen: { envios: number; otros_ingresos: number; gastos: number; balance: number }
+  por_reembolsar: { numero: string; costo_centavos: number }[]
   movimientos: Movimiento[]
 }

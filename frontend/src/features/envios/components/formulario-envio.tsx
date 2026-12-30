@@ -6,6 +6,7 @@ import { useState } from "react"
 import { Area, Campo, Casilla, Formulario, Opciones } from "@/components/common/formulario"
 import { Button } from "@/components/ui/button"
 import { pesos } from "@/lib/formato"
+import { reducirImagen } from "@/lib/imagen"
 
 import { cotizarEnvio, crearEnvio } from "../services/envio.service"
 
@@ -23,12 +24,13 @@ export function FormularioEnvio() {
         extra={<Button type="submit" variant="outline" value="cotizar">Calcular costo</Button>}
         alEnviar={async (d, boton) => {
           const foto = d.get("imagen")
-          if (foto instanceof File && foto.size === 0) d.delete("imagen")
+          if (foto instanceof File && foto.size > 0) d.set("imagen", await reducirImagen(foto))
+          else d.delete("imagen")
           setCosto(null)
           if (boton === "cotizar") {
             d.delete("imagen")
             const c = await cotizarEnvio(d)
-            setCosto(`${pesos(c.costo_centavos)}${c.distancia_km === null ? " (tarifa sin distancia)" : ` por ${c.distancia_km} km`}`)
+            setCosto(`${pesos(c.costo_centavos)} por ${c.distancia_km} km`)
             return
           }
           const { data } = await crearEnvio(d)
@@ -53,7 +55,7 @@ export function FormularioEnvio() {
             <Area nombre="descripcion" etiqueta="Contenido" maxLength={1000} required />
             <Campo nombre="fecha_entrega" etiqueta="Fecha de entrega deseada" type="date" />
             <Area nombre="notas" etiqueta="Notas" maxLength={1000} />
-            <Campo nombre="imagen" etiqueta="Foto del paquete" type="file" accept="image/jpeg,image/png,image/webp" ayuda="JPG, PNG o WebP de hasta 2 MB." />
+            <Campo nombre="imagen" etiqueta="Foto del paquete" type="file" accept="image/jpeg,image/png,image/webp" ayuda="JPG, PNG o WebP." />
             <div><Casilla nombre="asegurado" etiqueta="Asegurar (5% del valor declarado)" /><Casilla nombre="urgente" etiqueta="Urgente (25% adicional)" /></div>
           </fieldset>
         </div>

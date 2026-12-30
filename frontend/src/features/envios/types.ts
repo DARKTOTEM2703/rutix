@@ -1,8 +1,14 @@
+export type EstadoPago = "pendiente" | "pagado" | "por_reembolsar" | "reembolsado"
+
+export const etiquetasPago: Record<EstadoPago, string> = {
+  pendiente: "Pendiente", pagado: "Pagado", por_reembolsar: "Por reembolsar", reembolsado: "Reembolsado",
+}
+
 export type Envio = {
   numero: string
   estado: string
   estado_etiqueta: string
-  estado_pago: "pendiente" | "pagado"
+  estado_pago: EstadoPago
   costo_centavos: number
   urgente: boolean
   asegurado: boolean
@@ -28,12 +34,14 @@ export type Acciones = {
   cobrar: boolean
   entregar: boolean
   ubicar: boolean
+  reenviar_pin: boolean
+  reembolsar: boolean
   repartidores: { id: number; nombre: string }[] | null
 }
 
 export type DetalleEnvio = { data: Envio; acciones: Acciones }
 
-export type Cotizacion = { costo_centavos: number; distancia_km: number | null }
+export type Cotizacion = { costo_centavos: number; distancia_km: number }
 
 export type Rastreo = { numero: string; estado: string; eventos: { id: number; estado: string; fecha: string }[] }
 
