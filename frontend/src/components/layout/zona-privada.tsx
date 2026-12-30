@@ -25,10 +25,13 @@ export function ZonaPrivada({ children }: { children: React.ReactNode }) {
   const [reenvio, setReenvio] = useState("")
 
   useEffect(() => {
-    if (!cargando && !error && !usuario) router.replace("/entrar")
+    if (cargando || error || usuario) return
+    // La sesión terminó, aunque no se haya pulsado «Salir».
+    borrarRuta()
+    router.replace("/entrar")
   }, [cargando, error, usuario, router])
 
-  if (error) return <main className="mx-auto max-w-6xl px-4"><Fallo error={error} reintentar={() => recargar()} /></main>
+  if (error && !usuario) return <main className="mx-auto max-w-6xl px-4"><Fallo error={error} reintentar={() => recargar()} /></main>
   if (!usuario) return <main className="mx-auto max-w-6xl px-4"><Cargando /></main>
 
   const enlaces = [
@@ -57,7 +60,7 @@ export function ZonaPrivada({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
           <Button variant="outline" className="ml-auto" onClick={async () => {
-            await cerrarSesion()
+            try { await cerrarSesion() } catch (e) { return window.alert((e as Error).message) }
             borrarRuta()
             // Borra de memoria los datos de quien sale.
             await mutate(() => true, undefined, { revalidate: false })

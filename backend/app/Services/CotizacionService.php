@@ -19,12 +19,15 @@ class CotizacionService
         bool $asegurado = false,
         bool $urgente = false,
     ): Cotizacion {
-        /** @var array{base: int, por_km: int, por_kg: int, por_kg_sin_distancia: int, seguro: float, recargo_urgente: float, factor_paquete: array<string, float>} $t */
+        /** @var array{base: int, por_km: int, por_kg: int, seguro: float, recargo_urgente: float, factor_paquete: array<string, float>} $t */
         $t = config('envios.tarifas');
         $km = $this->distancias->kilometros($origen, $destino);
-        $porKg = $km === null ? $t['por_kg_sin_distancia'] : $t['por_kg'];
+        if ($km === null) {
+            // Sin kilómetros el precio saldría muy por debajo del real.
+            throw new ReglaDeNegocio('No pudimos calcular la distancia. Revisa que ambas direcciones tengan calle, número, colonia, código postal y ciudad, o intenta más tarde.');
+        }
 
-        $pesos = $t['base'] + ($km ?? 0) * $t['por_km'] + $pesoKg * $porKg * $t['factor_paquete'][$tipo->value];
+        $pesos = $t['base'] + $km * $t['por_km'] + $pesoKg * $t['por_kg'] * $t['factor_paquete'][$tipo->value];
         $centavos = $pesos * 100;
 
         if ($asegurado) {

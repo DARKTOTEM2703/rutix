@@ -51,7 +51,8 @@ class PasarelaStripe implements PasarelaPago
 
         return match ($sesion->status) {
             Session::STATUS_OPEN => ['estado' => 'abierta', 'url' => (string) $sesion->url],
-            Session::STATUS_COMPLETE => ['estado' => 'completada', 'url' => null],
+            Session::STATUS_COMPLETE => ['estado' => 'completada', 'url' => null, ...($sesion->payment_status === Session::PAYMENT_STATUS_PAID
+                ? ['pago' => ['centavos' => (int) $sesion->amount_total, 'moneda' => (string) $sesion->currency]] : [])],
             default => ['estado' => 'vencida', 'url' => null],
         };
     }

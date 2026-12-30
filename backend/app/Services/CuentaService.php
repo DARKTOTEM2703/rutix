@@ -89,8 +89,14 @@ class CuentaService
 
     private function guardarContrasena(User $usuario, string $password): void
     {
-        $usuario->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+        $usuario->forceFill(['password' => $password])->save();
         // Quien conocía la contraseña anterior pierde sus sesiones abiertas.
+        $this->cerrarSesiones($usuario);
+    }
+
+    public function cerrarSesiones(User $usuario): void
+    {
+        $usuario->forceFill(['remember_token' => Str::random(60)])->save();
         if (config('session.driver') === 'database') {
             DB::table(config('session.table'))->where('user_id', $usuario->id)->delete();
         }

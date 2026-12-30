@@ -23,7 +23,7 @@ class GeminiAgentPlatform implements ModeloLenguaje
         $url = "https://{$host}/v1/projects/{$this->proyecto}/locations/{$this->region}/publishers/google/models/{$this->modelo}:generateContent";
 
         try {
-            $partes = Http::withToken($this->token())->timeout(20)->connectTimeout(5)->post($url, [
+            $partes = Http::withToken($this->token())->timeout(8)->connectTimeout(3)->post($url, [
                 'systemInstruction' => ['parts' => [['text' => $instrucciones]]],
                 'contents' => $contenidos,
                 'tools' => [['functionDeclarations' => $herramientas]],

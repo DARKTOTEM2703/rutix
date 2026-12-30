@@ -13,6 +13,15 @@ function tokenCsrf(): string | null {
   return par ? decodeURIComponent(par.slice("XSRF-TOKEN=".length)) : null
 }
 
+const mensajes: Record<number, string> = {
+  401: "Tu sesión venció. Entra de nuevo.",
+  403: "No tienes permiso para hacer esto.",
+  404: "No encontramos lo que buscas.",
+  413: "El archivo es demasiado grande.",
+  419: "La sesión venció. Recarga la página.",
+  429: "Demasiados intentos seguidos. Espera un minuto.",
+}
+
 type Opciones = { metodo?: "GET" | "POST" | "PUT" | "DELETE"; datos?: FormData | Record<string, unknown> }
 
 export async function api<T = void>(ruta: string, { metodo = "GET", datos }: Opciones = {}): Promise<T> {
@@ -40,9 +49,9 @@ export async function api<T = void>(ruta: string, { metodo = "GET", datos }: Opc
 
   const json = r.headers.get("content-type")?.includes("json") ? await r.json() : null
   if (!r.ok) {
-    const respaldo = r.status === 419 ? "La sesión venció. Recarga la página." : "No se pudo completar la operación."
-    // Los errores 5xx pueden traer detalles internos: no se muestran.
-    throw new ErrorApi(r.status, r.status < 500 && json?.message ? json.message : respaldo, json?.errors)
+    // 404 y 422 traen mensajes nuestros. En los demás el servidor responde en inglés o con detalles internos.
+    const propio = (r.status === 404 || r.status === 422 || json?.errors) && json?.message
+    throw new ErrorApi(r.status, propio || (mensajes[r.status] ?? "No se pudo completar la operación."), json?.errors)
   }
   return json as T
 }

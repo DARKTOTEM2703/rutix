@@ -79,11 +79,15 @@ class ExpedienteService
     }
 
     /** Debe llamarse dentro de la transacción que activa la cuenta. */
-    public function aprobar(Repartidor $repartidor, User $actor): void
+    public function aprobar(User $usuario, User $actor, ?string $revisado): void
     {
+        $repartidor = Repartidor::query()->where('user_id', $usuario->id)->lockForUpdate()->firstOrFail();
         $expediente = $repartidor->expediente ?? throw new ReglaDeNegocio('El repartidor aún no envía su expediente.');
         if ($expediente->motivo_devolucion !== null) {
             throw new ReglaDeNegocio('El expediente se devolvió y el repartidor aún no lo corrige.');
+        }
+        if ($repartidor->estado === EstadoCuenta::Pendiente && ! ($revisado && $expediente->enviado_en->equalTo($revisado))) {
+            throw new ReglaDeNegocio('El repartidor cambió su expediente mientras lo revisabas. Recarga la página y revísalo de nuevo.');
         }
         if ($expediente->licenciaVencida()) {
             throw new ReglaDeNegocio('La licencia del repartidor está vencida.');

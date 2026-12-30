@@ -54,6 +54,11 @@ class EnvioPolicy
         return $this->esSuRepartidor($user, $envio);
     }
 
+    public function reenviarPin(User $user, Envio $envio): bool
+    {
+        return $this->esSuRepartidor($user, $envio) || ($user->can('envios.cambiar_estado') && $user->can('envios.ver_todos'));
+    }
+
     public function ubicar(User $user, Envio $envio): bool
     {
         return $this->esSuRepartidor($user, $envio)

@@ -1,12 +1,15 @@
 "use client"
 
 import { useParams, useSearchParams } from "next/navigation"
+import { useEffect } from "react"
 
 import { Cargando, Fallo } from "@/components/common/estado-carga"
 import { Card } from "@/components/ui/card"
+import { confirmarPago } from "@/features/pagos/services/pago.service"
 import { fechaHora, pesos } from "@/lib/formato"
 
 import { useEnvio } from "../hooks/use-envios"
+import { etiquetasPago } from "../types"
 import { AccionesEnvio } from "./acciones-envio"
 import { EtiquetaEnvio } from "./etiqueta-envio"
 
@@ -15,7 +18,12 @@ export function DetalleEnvio() {
   const volvioDePagar = useSearchParams().get("pago") === "listo"
   const { data, error, mutate } = useEnvio(numero, volvioDePagar)
 
-  if (error) return <Fallo error={error} reintentar={() => mutate()} />
+  useEffect(() => {
+    // Si falla no pasa nada: el aviso de Stripe lo confirma por su cuenta.
+    if (volvioDePagar) confirmarPago(numero).then(() => mutate()).catch(() => {})
+  }, [volvioDePagar, numero, mutate])
+
+  if (error && !data) return <Fallo error={error} reintentar={() => mutate()} />
   if (!data) return <Cargando />
 
   const { data: e, acciones: a } = data
@@ -27,7 +35,7 @@ export function DetalleEnvio() {
     ["Contenido", e.descripcion],
     ["Notas", e.notas],
     ["Repartidor", e.repartidor?.name ?? "Sin asignar"],
-    ["Costo", `${pesos(e.costo_centavos)}, ${e.estado_pago}`],
+    ["Costo", `${pesos(e.costo_centavos)}, ${etiquetasPago[e.estado_pago].toLowerCase()}`],
     ["Ubicación", e.ubicacion && <a className="text-primary underline" target="_blank" rel="noreferrer" href={`https://www.openstreetmap.org/?mlat=${e.ubicacion.lat}&mlon=${e.ubicacion.lng}#map=15/${e.ubicacion.lat}/${e.ubicacion.lng}`}>Ver en el mapa</a>],
   ]
 

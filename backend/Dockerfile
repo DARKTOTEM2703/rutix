@@ -16,6 +16,7 @@ RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
  && ln -s /secretos/.env /app/.env \
  && chown -R rutix storage bootstrap/cache /data/caddy /config/caddy
 USER rutix
-ENV SERVER_NAME=:8000 LOG_CHANNEL=stderr
+# Con 1 CPU FrankenPHP usaría solo 2 hilos; aquí casi todo el tiempo se espera a la red.
+ENV SERVER_NAME=:8000 LOG_CHANNEL=stderr FRANKENPHP_CONFIG="num_threads 8"
 # La configuración se guarda al arrancar, cuando ya existen las variables de entorno.
 CMD ["sh", "-c", "php artisan package:discover --ansi && php artisan config:cache && php artisan route:cache && exec frankenphp run --config /etc/frankenphp/Caddyfile --adapter caddyfile"]

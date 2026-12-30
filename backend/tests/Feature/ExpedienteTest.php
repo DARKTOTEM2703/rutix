@@ -71,7 +71,10 @@ class ExpedienteTest extends TestCase
         Storage::disk('local')->assertMissing($vieja);
         $this->assertCount(3, Storage::disk('local')->allFiles('expedientes'));
 
-        $this->actingAs($admin)->postJson("/api/usuarios/{$u->id}/estado", ['estado' => 'activo'])->assertNoContent();
+        $this->actingAs($admin)->postJson("/api/usuarios/{$u->id}/estado", ['estado' => 'activo'])->assertStatus(422);
+        $this->postJson("/api/usuarios/{$u->id}/estado", ['estado' => 'activo', 'expediente' => now()->subHour()->toIso8601String()])->assertStatus(422);
+        $revisado = $this->getJson("/api/usuarios/{$u->id}/expediente")->json('expediente.enviado_en');
+        $this->postJson("/api/usuarios/{$u->id}/estado", ['estado' => 'activo', 'expediente' => $revisado])->assertNoContent();
         $this->assertTrue($u->fresh()->esRepartidorActivo());
         $this->assertSame($admin->id, Expediente::query()->sole()->revisado_por);
         $this->enviar($u)->assertStatus(422);

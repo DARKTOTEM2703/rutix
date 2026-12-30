@@ -55,6 +55,9 @@ Route::prefix('api')->middleware('throttle:api')->group(function () {
         Route::get('envios/{envio}', [EnvioController::class, 'show']);
         Route::get('envios/{envio}/imagen', [EnvioController::class, 'imagen']);
         Route::post('envios/{envio}/pago', [PagoController::class, 'pagar']);
+        Route::post('envios/{envio}/pago/confirmar', [PagoController::class, 'confirmar']);
+        Route::post('envios/{envio}/reembolso', [PagoController::class, 'reembolsar']);
+        Route::post('envios/{envio}/pin', [OperacionEnvioController::class, 'reenviarPin'])->middleware('throttle:correo');
         Route::post('envios/{envio}/cobro', [PagoController::class, 'cobrar']);
         Route::post('envios/{envio}/estado', [OperacionEnvioController::class, 'estado']);
         Route::post('envios/{envio}/repartidor', [OperacionEnvioController::class, 'asignar']);

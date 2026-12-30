@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Colores tomados del logo. */
+/* Paleta de Rutix. */
 :root {
   color-scheme: light dark;
   --background: #f4f7fb;

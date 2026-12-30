@@ -17,7 +17,7 @@ export function MiRuta() {
     if (data) guardarRuta(data.data.map((e) => ({ numero: e.numero, destino: e.destino, nombre: e.contacto.nombre, telefono: e.contacto.telefono })))
   }, [data])
 
-  if (error) return <Fallo error={error} reintentar={() => mutate()} />
+  if (error && !data) return <Fallo error={error} reintentar={() => mutate()} />
   if (!data) return <Cargando />
   const paradas = data.data
   const juntas = Math.min(paradas.length, PARADAS_MAXIMAS)

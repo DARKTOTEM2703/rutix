@@ -33,11 +33,11 @@ class UsuarioService
             ->orderBy('name')->orderBy('id')->paginate(20);
     }
 
-    public function cambiarEstado(User $usuario, EstadoCuenta $estado, User $actor): void
+    public function cambiarEstado(User $usuario, EstadoCuenta $estado, User $actor, ?string $expedienteRevisado = null): void
     {
-        DB::transaction(function () use ($usuario, $estado, $actor) {
+        DB::transaction(function () use ($usuario, $estado, $actor, $expedienteRevisado) {
             if ($estado === EstadoCuenta::Activo && $usuario->repartidor) {
-                $this->expedientes->aprobar($usuario->repartidor, $actor);
+                $this->expedientes->aprobar($usuario, $actor, $expedienteRevisado);
             }
             $usuario->forceFill(['estado' => $estado])->save();
             $usuario->repartidor?->forceFill(['estado' => $estado])->save();

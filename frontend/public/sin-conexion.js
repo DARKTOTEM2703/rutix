@@ -3,7 +3,7 @@ document.getElementById("reintentar").addEventListener("click", () => location.r
 try {
   // La guarda «Mi ruta» y se borra al cerrar sesión.
   const ruta = JSON.parse(localStorage.getItem("rutix:ruta") ?? "null")
-  if (ruta?.paradas?.length) {
+  if (ruta?.paradas?.length && Date.now() - new Date(ruta.fecha) < 24 * 60 * 60 * 1000) {
     document.getElementById("fecha").textContent = `Guardada: ${new Date(ruta.fecha).toLocaleString("es-MX")}`
     document.getElementById("paradas").append(...ruta.paradas.map((p, i) => {
       const li = document.createElement("li")

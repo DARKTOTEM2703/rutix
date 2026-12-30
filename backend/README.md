@@ -52,6 +52,8 @@ app/
 
 ### Reglas para agregar código
 
+1. **Idioma:** en inglés lo técnico que fija Laravel o React (carpetas, sufijos `Controller`, `Service`, `Request`, y los métodos `index`, `show`, `store`). En español lo del negocio (`EnvioService::crear`, `registrarReembolso`). No se mezclan dentro de un mismo nombre, salvo el sufijo.
+1. **Sin repetir:** una regla vive en un solo servicio, y quien la necesite lo llama. Si dos pantallas comparten algo, va en `components/common` o `lib`.
 1. Cada tipo de archivo va en su carpeta, sin subcarpetas por tema. El tema va en el nombre: `EnvioController`, `EnvioService`, `GuardarEnvioRequest`.
 2. Un controlador no consulta la base ni decide reglas: llama a un servicio.
 3. Un servicio no conoce la petición HTTP: recibe datos ya validados.
