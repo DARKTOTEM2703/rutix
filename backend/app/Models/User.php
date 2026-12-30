@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\EstadoCuenta;
 use App\Enums\Rol as RolEnum;
+use App\Notifications\RestablecerContrasena;
+use App\Notifications\VerificarCorreo;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -48,6 +50,17 @@ class User extends Authenticatable implements MustVerifyEmail
     public function envios(): HasMany
     {
         return $this->hasMany(Envio::class, 'cliente_id');
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerificarCorreo);
+    }
+
+    /** @param string $token */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new RestablecerContrasena($token));
     }
 
     public function esRol(RolEnum $rol): bool

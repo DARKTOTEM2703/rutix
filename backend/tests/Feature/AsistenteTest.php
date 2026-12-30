@@ -55,10 +55,11 @@ class AsistenteTest extends TestCase
     {
         $propio = Envio::factory()->create();
         $ajeno = Envio::factory()->create();
-        $pide = [['functionCall' => ['name' => 'mis_envios', 'args' => ['cliente_id' => $ajeno->cliente_id]]]];
+        $pide = [['functionCall' => ['name' => 'mis_envios', 'args' => []]]];
         $this->modelo([$pide, [['text' => 'ok']]]);
         $this->actingAs($propio->cliente)->postJson('/api/asistente', ['mensaje' => 'mis envíos'])->assertOk();
         $this->assertStringContainsString($propio->numero_rastreo, (string) json_encode($this->recibido[1]));
+        $this->assertStringContainsString('"args":{}', (string) json_encode($this->recibido[1]));
         $this->assertStringNotContainsString($ajeno->numero_rastreo, (string) json_encode($this->recibido[1]));
     }
 
@@ -100,5 +101,23 @@ class AsistenteTest extends TestCase
         $this->actingAs($r)->postJson("/api/envios/{$e->numero_rastreo}/estado", ['estado' => 'en_ruta'])->assertNoContent();
         $this->assertSame(EstadoEnvio::EnRuta, $e->refresh()->estado);
         $this->assertSame(0, DB::table('jobs')->count());
+    }
+
+    public function test_con_el_correo_caido_registrarse_y_recuperar_responden_igual(): void
+    {
+        config(['queue.default' => 'inmediata', 'mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);
+        $u = $this->usuario();
+        $a = $this->postJson('/api/contrasena/olvidada', ['email' => $u->email])->assertOk()->json();
+        $this->assertSame($a, $this->postJson('/api/contrasena/olvidada', ['email' => 'nadie@example.com'])->assertOk()->json());
+        $this->postJson('/api/registro', ['tipo' => 'cliente', 'name' => 'Ana', 'email' => 'ana@example.com', 'password' => 'claveSegura123', 'password_confirmation' => 'claveSegura123'])->assertCreated();
+    }
+
+    public function test_los_anonimos_no_agotan_el_cupo_de_las_cuentas(): void
+    {
+        $this->modelo([[['text' => 'a']], [['text' => 'b']]]);
+        config(['asistente.mensajes_anonimos_por_dia' => 1]);
+        $this->postJson('/api/asistente', ['mensaje' => 'hola'])->assertOk();
+        $this->postJson('/api/asistente', ['mensaje' => 'hola'])->assertStatus(422);
+        $this->actingAs($this->usuario())->postJson('/api/asistente', ['mensaje' => 'hola'])->assertOk();
     }
 }

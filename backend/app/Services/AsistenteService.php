@@ -30,7 +30,7 @@ class AsistenteService
         if (! self::disponible()) {
             throw new ReglaDeNegocio('El asistente no está disponible por ahora.');
         }
-        $this->contar($quien);
+        $this->contar($quien, $usuario === null);
 
         $contenidos = array_map(fn (array $m) => [
             'role' => $m['rol'] === 'asistente' ? 'model' : 'user', 'parts' => [['text' => $m['texto']]],
@@ -48,7 +48,9 @@ class AsistenteService
                 }
 
                 // Las partes se devuelven intactas: incluyen firmas que el modelo necesita recibir de vuelta.
-                $contenidos[] = ['role' => 'model', 'parts' => $partes];
+                // PHP convierte los argumentos vacíos en lista y la API exige un objeto.
+                $contenidos[] = ['role' => 'model', 'parts' => array_map(fn (array $p) => isset($p['functionCall']) && empty($p['functionCall']['args'])
+                    ? [...$p, 'functionCall' => [...$p['functionCall'], 'args' => (object) []]] : $p, $partes)];
                 $contenidos[] = ['role' => 'user', 'parts' => array_map(fn (array $p) => ['functionResponse' => [
                     'name' => (string) ($p['functionCall']['name'] ?? ''),
                     'response' => $this->ejecutar($usuario, (string) ($p['functionCall']['name'] ?? ''), (array) ($p['functionCall']['args'] ?? [])),
@@ -63,10 +65,14 @@ class AsistenteService
     }
 
     /** Topes diarios: protegen el gasto aunque alguien use muchas cuentas o direcciones. */
-    private function contar(string $quien): void
+    private function contar(string $quien, bool $anonimo): void
     {
         $dia = now('America/Mexico_City')->toDateString();
-        foreach (["asistente:{$dia}:{$quien}" => config('asistente.mensajes_por_persona'), "asistente:{$dia}" => config('asistente.mensajes_por_dia')] as $clave => $tope) {
+        $topes = ["asistente:{$dia}:{$quien}" => config('asistente.mensajes_por_persona')];
+        if ($anonimo) {
+            $topes["asistente:{$dia}:anonimos"] = config('asistente.mensajes_anonimos_por_dia');
+        }
+        foreach ([...$topes, "asistente:{$dia}" => config('asistente.mensajes_por_dia')] as $clave => $tope) {
             Cache::add($clave, 0, now()->addDay());
             if (Cache::increment($clave) > $tope) {
                 throw new ReglaDeNegocio('El asistente llegó a su límite de hoy. Revisa las preguntas frecuentes o vuelve mañana.');

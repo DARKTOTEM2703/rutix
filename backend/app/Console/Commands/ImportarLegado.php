@@ -146,6 +146,11 @@ class ImportarLegado extends Command
                 'created_at' => $e->created_at,
                 'updated_at' => $e->updated_at ?? $e->created_at,
             ]);
+            if ($e->estado_pago === 'pagado') {
+                // Finanzas suma los pagos, no los envíos.
+                DB::table('pagos')->insert(['envio_id' => $e->id, 'sesion_externa' => "legado-{$e->id}", 'monto_centavos' => (int) round((float) $e->estimated_cost * 100),
+                    'estado' => EstadoPago::Pagado->value, 'metodo' => 'legado', 'pagado_en' => $e->fecha_pago ?? $e->created_at, 'created_at' => $e->created_at, 'updated_at' => $e->created_at]);
+            }
             $n++;
         }
 

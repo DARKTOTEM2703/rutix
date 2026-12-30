@@ -14,6 +14,8 @@ use Laravel\Socialite\Contracts\User as UsuarioGoogle;
 /** Acceso con contraseña o con Google. */
 class SesionService
 {
+    public function __construct(private readonly CuentaService $cuentas) {}
+
     /** @throws ValidationException */
     public function entrar(string $email, string $password, ?string $ip): void
     {
@@ -68,8 +70,10 @@ class SesionService
         if (! $usuario->exists) {
             $usuario->forceFill(['rol_id' => Rol::Cliente, 'estado' => EstadoCuenta::Activo, 'email_verified_at' => now()]);
         } elseif (! $usuario->hasVerifiedEmail() && $usuario->email === $email) {
-            // Alguien pudo registrar este correo sin ser su dueño: su contraseña deja de servir.
+            // Alguien pudo registrar este correo sin ser su dueño: su contraseña deja de servir
+            // y se cierran las sesiones que haya dejado abiertas.
             $usuario->forceFill(['password' => null, 'email_verified_at' => now()]);
+            $this->cuentas->cerrarSesiones($usuario);
         }
         $usuario->forceFill(['google_id' => $google->getId()])->save();
 

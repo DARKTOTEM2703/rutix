@@ -5,8 +5,8 @@ namespace Tests\Feature;
 use App\Enums\EstadoCuenta;
 use App\Enums\Rol;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\RestablecerContrasena;
+use App\Notifications\VerificarCorreo;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -70,7 +70,7 @@ class AccesoTest extends TestCase
         $this->postJson('/api/envios', [])->assertForbidden();
 
         $enlace = '';
-        Notification::assertSentTo($u, VerifyEmail::class, function (VerifyEmail $n) use ($u, &$enlace) {
+        Notification::assertSentTo($u, VerificarCorreo::class, function (VerificarCorreo $n) use ($u, &$enlace) {
             $enlace = $n->toMail($u)->actionUrl;
 
             return true;
@@ -102,7 +102,7 @@ class AccesoTest extends TestCase
         $b = $this->postJson('/api/contrasena/olvidada', ['email' => $u->email])->assertOk()->json();
         $this->assertSame($a, $b);
         $token = '';
-        Notification::assertSentTo($u, ResetPassword::class, function (ResetPassword $n) use (&$token) {
+        Notification::assertSentTo($u, RestablecerContrasena::class, function (RestablecerContrasena $n) use (&$token) {
             $token = $n->token;
 
             return true;
@@ -122,11 +122,14 @@ class AccesoTest extends TestCase
 
     public function test_google_vincula_y_anula_la_contrasena_de_un_correo_no_verificado(): void
     {
+        config(['session.driver' => 'database']);
         $intruso = User::factory()->unverified()->create(['email' => 'ana@example.com']);
+        DB::table('sessions')->insert(['id' => 'intruso', 'user_id' => $intruso->id, 'payload' => '', 'last_activity' => time()]);
         $this->google(true);
         $this->get('/api/auth/google/callback')->assertRedirect('http://localhost:3000/panel');
         $this->assertAuthenticatedAs($intruso);
         $this->assertNull($intruso->refresh()->password);
+        $this->assertDatabaseMissing('sessions', ['id' => 'intruso']);
     }
 
     public function test_google_rechaza_correo_sin_verificar_y_cuenta_suspendida(): void

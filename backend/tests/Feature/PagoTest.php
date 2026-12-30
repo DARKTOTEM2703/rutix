@@ -34,6 +34,10 @@ class PagoTest extends TestCase
 
             public function consultarSesion(string $id): array
             {
+                if ($this->sesiones[$id] === 'cobrada') {
+                    return ['estado' => 'completada', 'url' => null, 'pago' => ['centavos' => 25000, 'moneda' => 'mxn']];
+                }
+
                 return ['estado' => $this->sesiones[$id], 'url' => str_replace('cs_', 'https://checkout.stripe.com/', $id)];
             }
 
@@ -142,7 +146,38 @@ class PagoTest extends TestCase
 
         $this->webhook()->assertOk();
         $this->postJson($url, ['estado' => 'cancelado'])->assertNoContent();
+        $this->assertSame(EstadoPago::PorReembolsar, $e->refresh()->estado_pago);
+    }
+
+    public function test_confirma_el_pago_preguntando_a_la_pasarela(): void
+    {
+        $e = $this->envioConPago();
+        $url = "/api/envios/{$e->numero_rastreo}";
+        $this->postJson("$url/pago/confirmar")->assertNoContent();
+        $this->assertSame(EstadoPago::Pendiente, $e->refresh()->estado_pago);
+
+        $this->sesiones['cs_prueba'] = 'cobrada';
+        $this->actingAs($this->usuario())->postJson("$url/pago/confirmar")->assertForbidden();
+        // Aunque el cobro manual se rechace, el pago en línea queda guardado.
+        $this->actingAs($this->usuario(Rol::Contador))->postJson("$url/cobro", ['metodo' => 'efectivo'])->assertStatus(422);
         $this->assertSame(EstadoPago::Pagado, $e->refresh()->estado_pago);
+        $this->webhook()->assertOk();
+        $this->assertSame(1, $e->eventos()->where('nota', 'Pago recibido')->count());
+    }
+
+    public function test_cancelar_un_envio_pagado_pide_reembolso_y_lo_registra(): void
+    {
+        $e = $this->envioConPago();
+        $url = "/api/envios/{$e->numero_rastreo}";
+        $this->sesiones['cs_prueba'] = 'cobrada';
+        $admin = $this->usuario(Rol::Administrador);
+        $this->actingAs($admin)->postJson("$url/estado", ['estado' => 'cancelado'])->assertNoContent();
+        $this->getJson('/api/finanzas')->assertJsonPath('por_reembolsar.0.numero', $e->numero_rastreo);
+        $this->getJson($url)->assertJsonPath('acciones.reembolsar', true)->assertJsonPath('acciones.cobrar', false);
+        $this->actingAs($e->cliente)->postJson("$url/reembolso", ['referencia' => 'x'])->assertForbidden();
+        $this->actingAs($admin)->postJson("$url/reembolso", ['referencia' => 're_1'])->assertNoContent();
+        $this->postJson("$url/reembolso", ['referencia' => 're_1'])->assertStatus(422);
+        $this->getJson('/api/finanzas')->assertJsonPath('resumen.balance', 0)->assertJsonPath('por_reembolsar', []);
     }
 
     public function test_solo_el_cliente_paga_su_envio(): void

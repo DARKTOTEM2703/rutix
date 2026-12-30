@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\EstadoPago;
+use App\Models\Envio;
 use App\Models\Movimiento;
 use App\Models\Pago;
 use App\Models\User;
@@ -33,6 +34,8 @@ class FinanzaService
         return [
             'mes' => $mes,
             'resumen' => ['envios' => $envios, 'otros_ingresos' => $otros, 'gastos' => $gastos, 'balance' => $envios + $otros - $gastos],
+            'por_reembolsar' => Envio::query()->where('estado_pago', EstadoPago::PorReembolsar)->oldest('updated_at')->limit(50)->get(['numero_rastreo', 'costo_centavos'])
+                ->map(fn (Envio $e) => ['numero' => $e->numero_rastreo, 'costo_centavos' => $e->costo_centavos]),
             'movimientos' => $delMes()->latest('fecha')->latest('id')->limit(200)->get()->map(fn (Movimiento $m) => [
                 ...$m->only(['id', 'tipo', 'concepto', 'categoria', 'monto_centavos']), 'fecha' => $m->fecha->toDateString(),
             ]),

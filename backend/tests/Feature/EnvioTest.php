@@ -35,10 +35,11 @@ class EnvioTest extends TestCase
         $this->assertLessThanOrEqual(20, strlen($e->numero_rastreo));
     }
 
-    public function test_sin_distancia_usa_la_tarifa_simple(): void
+    public function test_sin_distancia_no_cotiza_ni_registra(): void
     {
         $this->distancia(null);
-        $this->actingAs($this->usuario())->postJson('/api/envios/cotizar', $this->datos())->assertOk()->assertExactJson(['costo_centavos' => 8600, 'distancia_km' => null]);
+        $this->actingAs($this->usuario())->postJson('/api/envios/cotizar', $this->datos())->assertStatus(422);
+        $this->postJson('/api/envios', $this->datos())->assertStatus(422);
         $this->assertSame(0, Envio::query()->count());
     }
 
@@ -171,5 +172,32 @@ class EnvioTest extends TestCase
         $crear(['repartidor_id' => $this->usuario(Rol::Repartidor)->id]);
         $this->assertSame([$urgente, $normal], $this->actingAs($r)->getJson('/api/ruta')->assertOk()->json('data.*.numero'));
         $this->actingAs($this->usuario())->getJson('/api/ruta')->assertForbidden();
+    }
+
+    public function test_reenvia_el_pin_sin_dar_intentos_y_limita_las_salidas(): void
+    {
+        Notification::fake();
+        $r = $this->usuario(Rol::Repartidor);
+        $e = Envio::factory()->create();
+        $e->forceFill(['repartidor_id' => $r->id, 'estado' => EstadoEnvio::EnTransito])->save();
+        $url = "/api/envios/{$e->numero_rastreo}";
+        $this->actingAs($r)->postJson("$url/pin")->assertStatus(422);
+        $this->postJson("$url/estado", ['estado' => 'en_ruta'])->assertNoContent();
+        $e->forceFill(['pin_intentos' => 4])->save();
+        $antes = $e->refresh()->pin_hash;
+        $this->postJson("$url/pin")->assertNoContent();
+        $this->assertNotSame($antes, $e->refresh()->pin_hash);
+        $this->assertSame(4, $e->pin_intentos);
+        Notification::assertSentOnDemandTimes(PinDeEntrega::class, 2);
+        $this->actingAs($e->cliente)->postJson("$url/pin")->assertForbidden();
+
+        $this->actingAs($r);
+        foreach ([204, 204, 422] as $esperado) {
+            $this->postJson("$url/estado", ['estado' => 'intento_fallido'])->assertNoContent();
+            $this->postJson("$url/estado", ['estado' => 'en_ruta'])->assertStatus($esperado);
+        }
+        $this->travel(1)->days();
+        $this->postJson("$url/estado", ['estado' => 'en_ruta'])->assertNoContent();
+        $this->getJson('/api/envios/NO-EXISTE')->assertNotFound()->assertExactJson(['message' => 'No encontramos lo que buscas.']);
     }
 }

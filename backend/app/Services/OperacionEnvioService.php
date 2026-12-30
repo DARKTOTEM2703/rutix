@@ -10,7 +10,9 @@ use App\Notifications\EnvioActualizado;
 use App\Notifications\PinDeEntrega;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Throwable;
 
 /** Operación de un envío ya creado: asignación, estados, ubicación y entrega. */
 class OperacionEnvioService
@@ -45,6 +47,10 @@ class OperacionEnvioService
             throw new ReglaDeNegocio('La entrega solo se confirma con el PIN del destinatario.');
         }
 
+        if ($destino === EstadoEnvio::Cancelado) {
+            $this->pagos->conciliar($envio);
+        }
+
         return DB::transaction(function () use ($envio, $destino, $actor, $nota) {
             $actual = Envio::query()->lockForUpdate()->findOrFail($envio->id);
 
@@ -59,12 +65,20 @@ class OperacionEnvioService
 
             $pin = null;
             $cambios = ['estado' => $destino];
+            if ($destino === EstadoEnvio::Cancelado && $actual->estado_pago === EstadoPago::Pagado) {
+                $cambios['estado_pago'] = EstadoPago::PorReembolsar;
+            }
 
             if ($destino === EstadoEnvio::EnRuta) {
                 if (! $actual->repartidor_id) {
                     throw new ReglaDeNegocio('Asigna un repartidor antes de iniciar la ruta.');
                 }
-                $pin = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+                // Cada salida da intentos nuevos de PIN y manda otro correo: sin tope se podría abusar.
+                $hoy = now('America/Mexico_City')->startOfDay()->utc();
+                if ($actual->eventos()->where('estado', $destino)->where('created_at', '>=', $hoy)->count() >= config('envios.salidas_a_ruta_por_dia')) {
+                    throw new ReglaDeNegocio('Este envío ya salió a ruta el máximo de veces por hoy.');
+                }
+                $pin = $this->nuevoPin();
                 $cambios += ['pin_hash' => Hash::make($pin), 'pin_intentos' => 0];
             }
 
@@ -78,6 +92,34 @@ class OperacionEnvioService
 
             return $actual;
         });
+    }
+
+    /** Genera otro PIN sin dar intentos nuevos. Si el correo falla, el anterior sigue sirviendo. */
+    public function reenviarPin(Envio $envio, User $actor): void
+    {
+        DB::transaction(function () use ($envio, $actor) {
+            $actual = Envio::query()->lockForUpdate()->findOrFail($envio->id);
+            if ($actual->estado !== EstadoEnvio::EnRuta) {
+                throw new ReglaDeNegocio('El envío no está en ruta de entrega.');
+            }
+
+            $pin = $this->nuevoPin();
+            $actual->forceFill(['pin_hash' => Hash::make($pin)])->save();
+            // Sin evento de estado: contaría como otra salida a ruta.
+            Log::info('PIN reenviado', ['envio' => $actual->id, 'usuario' => $actor->id]);
+
+            try {
+                Notification::route('mail', $actual->contacto_email)->notifyNow(new PinDeEntrega($actual->numero_rastreo, $pin));
+            } catch (Throwable $e) {
+                report($e);
+                throw new ReglaDeNegocio('No se pudo enviar el correo. Intenta de nuevo en un momento.');
+            }
+        });
+    }
+
+    private function nuevoPin(): string
+    {
+        return str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
     }
 
     public function entregar(Envio $envio, string $pin, User $actor): void

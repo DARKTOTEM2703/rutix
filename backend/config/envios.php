@@ -3,13 +3,13 @@
 return [
     'prefijo_rastreo' => env('ENVIOS_PREFIJO', 'RUTIX'),
     'pin_intentos_maximos' => 5,
+    'salidas_a_ruta_por_dia' => 3,
 
     // Tarifas en pesos, tomadas de js/calculadorCosto.js del sistema anterior.
     'tarifas' => [
         'base' => 50,
         'por_km' => 10,
         'por_kg' => 5,
-        'por_kg_sin_distancia' => 15,
         'seguro' => 0.05,
         'recargo_urgente' => 1.25,
         'factor_paquete' => [

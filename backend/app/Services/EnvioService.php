@@ -137,6 +137,8 @@ class EnvioService
             'pagar' => $porPagar && $usuario->can('pagar', $envio),
             'cobrar' => $porPagar && $usuario->can('finanzas.registrar_pagos'),
             'entregar' => $envio->estado === EstadoEnvio::EnRuta && $usuario->can('entregar', $envio),
+            'reenviar_pin' => $envio->estado === EstadoEnvio::EnRuta && $usuario->can('reenviarPin', $envio),
+            'reembolsar' => $envio->estado_pago === EstadoPago::PorReembolsar && $usuario->can('finanzas.registrar_pagos'),
             'ubicar' => $usuario->can('ubicar', $envio),
             'repartidores' => $usuario->can('asignar', $envio) ? $this->usuarios->repartidoresActivos() : null,
         ];

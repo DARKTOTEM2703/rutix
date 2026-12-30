@@ -9,6 +9,7 @@ use App\Requests\CambiarEstadoEnvioRequest;
 use App\Requests\EntregarEnvioRequest;
 use App\Requests\UbicarEnvioRequest;
 use App\Services\OperacionEnvioService;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
@@ -29,6 +30,14 @@ class OperacionEnvioController extends Controller
     public function asignar(AsignarRepartidorRequest $request, Envio $envio): Response
     {
         $this->operaciones->asignarRepartidor($envio, (int) $request->validated('repartidor_id'), $request->user());
+
+        return response()->noContent();
+    }
+
+    public function reenviarPin(Request $request, Envio $envio): Response
+    {
+        Gate::authorize('reenviarPin', $envio);
+        $this->operaciones->reenviarPin($envio, $request->user());
 
         return response()->noContent();
     }
