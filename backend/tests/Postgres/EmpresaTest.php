@@ -9,48 +9,9 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Sin RefreshDatabase: crear esquemas y usuarios necesita cambios confirmados.
- * Cada prueba borra solo lo que creó.
- */
 class EmpresaTest extends TestCase
 {
-    /** @var list<string> */
-    private array $slugs = [];
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        if (DB::getDriverName() !== 'pgsql') {
-            $this->markTestSkipped('Los esquemas por empresa solo existen en Postgres.');
-        }
-        config(['empresas.conexion' => 'pgsql', 'empresas.conexion_app' => 'pgsql']);
-    }
-
-    protected function tearDown(): void
-    {
-        if (DB::getDriverName() === 'pgsql') {
-            foreach ($this->slugs as $slug) {
-                $e = Empresa::query()->where('slug', $slug)->first();
-                if ($e) {
-                    DB::purge($slug);
-                    DB::unprepared("drop schema \"{$e->esquema}\" cascade; drop role \"{$e->usuario_bd}\"");
-                    $e->delete();
-                }
-            }
-        }
-        parent::tearDown();
-    }
-
-    private function crear(string $prefijo): Empresa
-    {
-        $slug = $prefijo.'_'.bin2hex(random_bytes(3));
-        $this->slugs[] = $slug;
-        $empresa = app(EmpresaService::class)->crear($slug, ucfirst($prefijo));
-        config(["database.connections.{$slug}" => app(EmpresaService::class)->conexionDe($empresa)]);
-
-        return $empresa;
-    }
+    use ConEmpresas;
 
     private function denegado(string $conexion, string $sql): void
     {

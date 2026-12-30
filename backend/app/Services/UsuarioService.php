@@ -44,6 +44,14 @@ class UsuarioService
         });
     }
 
+    /** Para el primer administrador de una instalación; no hay pantalla que lo permita. */
+    public function nombrarAdministrador(string $correo): bool
+    {
+        $usuario = User::query()->where('email', mb_strtolower($correo))->first();
+
+        return (bool) $usuario?->forceFill(['rol_id' => Rol::Administrador, 'estado' => EstadoCuenta::Activo, 'email_verified_at' => $usuario->email_verified_at ?? now()])->save();
+    }
+
     /** @return list<array{id: int, nombre: string}> */
     public function repartidoresActivos(): array
     {
