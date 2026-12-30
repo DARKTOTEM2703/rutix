@@ -22,6 +22,19 @@ trait ConEmpresas
             $this->markTestSkipped('Los esquemas por empresa solo existen en Postgres.');
         }
         config(['empresas.conexion' => 'pgsql', 'empresas.conexion_app' => 'pgsql']);
+        $this->borrarDirectorioViejo();
+    }
+
+    /**
+     * El esquema central sobrevive a la corrida anterior, pero `migrate:fresh` borra el registro de sus
+     * migraciones y repetir la suite fallaba. Solo actúa en bases de prueba.
+     */
+    private function borrarDirectorioViejo(): void
+    {
+        $registrado = DB::table('migrations')->where('migration', 'like', '%create_empresas_table')->exists();
+        if (! $registrado && str_ends_with(DB::getDatabaseName(), '_test')) {
+            DB::unprepared('drop schema if exists central cascade');
+        }
     }
 
     protected function tearDown(): void
