@@ -29,7 +29,7 @@ app/
 ├── Middleware/      Cuenta activa y cabeceras de seguridad
 ├── Policies/        Quién puede hacer qué con cada envío
 ├── Enums/           Valores fijos: estados, roles y tipos
-├── Integrations/    Stripe y LocationIQ, con sus interfaces
+├── Integrations/    Stripe, LocationIQ y Gemini, con sus interfaces
 ├── Notifications/   Correos y avisos
 ├── Console/         Comando para importar los datos anteriores
 └── Providers/       Arranque de Laravel: conecta interfaces con integraciones
@@ -97,7 +97,8 @@ Cada una se activa al llenar sus variables en `.env`:
 |---|---|---|
 | Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | URI de retorno: `{FRONTEND_URL}/api/auth/google/callback` |
 | Stripe | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Webhook: `{FRONTEND_URL}/webhooks/stripe`, evento `checkout.session.completed` |
-| LocationIQ | `LOCATIONIQ_API_KEY` | Sin clave se cobra la tarifa sin distancia |
+| LocationIQ | `LOCATIONIQ_API_KEY` | Sin clave no se puede cotizar ni registrar envíos |
+| Asistente (Gemini) | `ASISTENTE_PROYECTO` | Credenciales por defecto de Google Cloud. Vacío: apagado |
 | Correo | `MAIL_*` | Con `MAIL_MAILER=log` los correos quedan en `storage/logs` |
 
 En producción, `TRUSTED_PROXIES` debe tener la IP del servidor de Next.js. Next.js no filtra `X-Forwarded-For`, así que el servidor de entrada debe **sobrescribirla** (nginx: `proxy_set_header X-Forwarded-For $remote_addr;`). Si no, los límites por IP se pueden evadir; el límite de acceso por cuenta sigue funcionando.
