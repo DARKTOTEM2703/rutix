@@ -5,6 +5,7 @@ namespace Tests\Postgres;
 use App\Models\Empresa;
 use App\Services\EmpresaService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Crear esquemas y usuarios necesita cambios confirmados: aquí no hay RefreshDatabase
@@ -31,7 +32,8 @@ trait ConEmpresas
      */
     private function borrarDirectorioViejo(): void
     {
-        $registrado = DB::table('migrations')->where('migration', 'like', '%create_empresas_table')->exists();
+        // En una base recién creada (como en CI) la tabla de migraciones todavía no existe.
+        $registrado = Schema::hasTable('migrations') && DB::table('migrations')->where('migration', 'like', '%create_empresas_table')->exists();
         if (! $registrado && str_ends_with(DB::getDatabaseName(), '_test')) {
             DB::unprepared('drop schema if exists central cascade');
         }
