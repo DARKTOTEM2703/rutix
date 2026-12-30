@@ -22,8 +22,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', CuentaActiva::class);
         $middleware->redirectGuestsTo(fn () => config('app.frontend_url').'/entrar');
         $middleware->redirectUsersTo(fn () => config('app.frontend_url').'/panel');
-        // Next.js reenvía las peticiones; solo se confía en los proxies declarados.
-        $middleware->trustProxies(at: array_filter(explode(',', (string) env('TRUSTED_PROXIES', '127.0.0.1,::1'))));
         // Stripe no envía token CSRF; el webhook se autentica con su firma.
         $middleware->preventRequestForgery(except: ['webhooks/stripe']);
     })

@@ -65,6 +65,9 @@ return [
     |
     */
 
+    // Proxies cuyo X-Forwarded-For se acepta, separados por comas.
+    'proxies' => (string) env('TRUSTED_PROXIES', '127.0.0.1,::1'),
+
     'timezone' => 'UTC',
 
     // Origen público de la interfaz; se usa en correos y retornos de pago.

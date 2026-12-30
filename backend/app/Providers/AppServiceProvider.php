@@ -16,6 +16,7 @@ use App\Services\Limitadores;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Queue\Connectors\ConnectorInterface;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
@@ -46,6 +47,10 @@ class AppServiceProvider extends ServiceProvider
                 return new ColaInmediata;
             }
         });
+
+        // Next.js reenvía las peticiones; solo se confía en los proxies declarados. Va aquí y no en
+        // bootstrap/app.php: allí todavía no se ha leído `.env` y la variable se ignoraba.
+        TrustProxies::at(array_values(array_filter(array_map('trim', explode(',', (string) config('app.proxies'))))));
 
         // Detecta consultas N+1 y atributos inexistentes durante el desarrollo.
         Model::shouldBeStrict(! $this->app->isProduction());
