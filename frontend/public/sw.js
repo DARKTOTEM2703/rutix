@@ -1,5 +1,5 @@
 // Solo guarda la página sin conexión. Nada de la API ni de las pantallas: llevan datos personales.
-const CACHE = "rutix-v1"
+const CACHE = "rutix-v2"
 const SIN_CONEXION = ["/sin-conexion.html", "/sin-conexion.js", "/sin-conexion.css"]
 
 self.addEventListener("install", (e) => {

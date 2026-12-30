@@ -1,5 +1,6 @@
 "use client"
 
+import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react"
 import { createContext, use, useRef, useState, type ComponentProps, type ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
@@ -15,10 +16,11 @@ type Props = {
   extra?: ReactNode
   limpiar?: boolean
   className?: string
+  anchoCompleto?: boolean
 }
 
 /** Envía, muestra errores por campo y lleva el foco al primero. */
-export function Formulario({ alEnviar, boton, children, extra, limpiar, className }: Props) {
+export function Formulario({ alEnviar, boton, children, extra, limpiar, className, anchoCompleto }: Props) {
   const ref = useRef<HTMLFormElement>(null)
   const [errores, setErrores] = useState<Record<string, string[]>>({})
   const [mensaje, setMensaje] = useState<{ texto: string; error: boolean } | null>(null)
@@ -51,9 +53,25 @@ export function Formulario({ alEnviar, boton, children, extra, limpiar, classNam
       }}
     >
       <Errores value={errores}>{children}</Errores>
-      {mensaje && <p role={mensaje.error ? "alert" : "status"} className={mensaje.error ? "text-destructive" : "text-success"}>{mensaje.texto}</p>}
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={enviando}>{enviando ? "Enviando…" : boton}</Button>
+      {mensaje && (
+        <div
+          role={mensaje.error ? "alert" : "status"}
+          className={cn(
+            "flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm font-medium",
+            mensaje.error
+              ? "border-destructive/30 bg-destructive/8 text-destructive"
+              : "border-success/30 bg-success/8 text-success"
+          )}
+        >
+          {mensaje.error ? <AlertCircle className="mt-0.5 size-4 shrink-0" /> : <CheckCircle2 className="mt-0.5 size-4 shrink-0" />}
+          <span>{mensaje.texto}</span>
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" disabled={enviando} className={cn(anchoCompleto && "w-full")}>
+          {enviando && <Loader2 className="animate-spin" />}
+          {enviando ? "Procesando…" : boton}
+        </Button>
         {extra}
       </div>
     </form>
@@ -67,40 +85,52 @@ function useCampo({ nombre, etiqueta, ayuda }: CampoProps, requerido?: boolean) 
   const describe = [ayuda && `${nombre}-ayuda`, error && `${nombre}-error`].filter(Boolean).join(" ") || undefined
   const envolver = (control: ReactNode) => (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={nombre} className="font-medium">{etiqueta}{requerido && <span aria-hidden="true"> *</span>}</label>
+      <label htmlFor={nombre} className="text-sm font-medium text-foreground">
+        {etiqueta}
+        {requerido && <span aria-hidden="true" className="text-destructive"> *</span>}
+      </label>
       {control}
-      {ayuda && <span id={`${nombre}-ayuda`} className="text-sm text-muted-foreground">{ayuda}</span>}
-      {error && <span id={`${nombre}-error`} className="text-sm text-destructive">{error}</span>}
+      {ayuda && <span id={`${nombre}-ayuda`} className="text-xs text-muted-foreground">{ayuda}</span>}
+      {error && <span id={`${nombre}-error`} className="text-xs font-medium text-destructive">{error}</span>}
     </div>
   )
   return { envolver, comun: { id: nombre, name: nombre, className: "control", required: requerido, "aria-describedby": describe, "aria-invalid": error ? true : undefined } }
 }
 
-export function Campo({ nombre, etiqueta, ayuda, required, ...props }: CampoProps & ComponentProps<"input">) {
+export function Campo({ nombre, etiqueta, ayuda, required, className, ...props }: CampoProps & ComponentProps<"input">) {
   const { envolver, comun } = useCampo({ nombre, etiqueta, ayuda }, required)
-  return envolver(<input {...comun} {...props} />)
+  return envolver(<input {...comun} {...props} className={cn(comun.className, className)} />)
 }
 
-export function Area({ nombre, etiqueta, ayuda, required, ...props }: CampoProps & ComponentProps<"textarea">) {
+export function Area({ nombre, etiqueta, ayuda, required, className, ...props }: CampoProps & ComponentProps<"textarea">) {
   const { envolver, comun } = useCampo({ nombre, etiqueta, ayuda }, required)
-  return envolver(<textarea rows={3} {...comun} {...props} />)
+  return envolver(<textarea rows={3} {...comun} {...props} className={cn(comun.className, className)} />)
 }
 
-export function Opciones({ nombre, etiqueta, ayuda, required, children, ...props }: CampoProps & ComponentProps<"select">) {
+export function Opciones({ nombre, etiqueta, ayuda, required, children, className, ...props }: CampoProps & ComponentProps<"select">) {
   const { envolver, comun } = useCampo({ nombre, etiqueta, ayuda }, required)
-  return envolver(<select {...comun} {...props}>{children}</select>)
+  return envolver(<select {...comun} {...props} className={cn(comun.className, className)}>{children}</select>)
 }
 
 export function Casilla({ nombre, etiqueta, required, ...props }: CampoProps & ComponentProps<"input">) {
   const error = use(Errores)[nombre]?.[0]
   return (
     <div>
-      <div className="flex min-h-11 items-center gap-3">
-        <input type="checkbox" id={nombre} name={nombre} value="1" className="size-5 shrink-0" required={required}
-          aria-describedby={error ? `${nombre}-error` : undefined} aria-invalid={error ? true : undefined} {...props} />
-        <label htmlFor={nombre}>{etiqueta}{required && <span aria-hidden="true"> *</span>}</label>
-      </div>
-      {error && <span id={`${nombre}-error`} className="text-sm text-destructive">{error}</span>}
+      <label htmlFor={nombre} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-muted/50">
+        <input
+          type="checkbox"
+          id={nombre}
+          name={nombre}
+          value="1"
+          className="size-4.5 shrink-0 rounded border-control accent-primary"
+          required={required}
+          aria-describedby={error ? `${nombre}-error` : undefined}
+          aria-invalid={error ? true : undefined}
+          {...props}
+        />
+        <span className="text-sm font-medium">{etiqueta}{required && <span aria-hidden="true" className="text-destructive"> *</span>}</span>
+      </label>
+      {error && <span id={`${nombre}-error`} className="px-2 text-xs font-medium text-destructive">{error}</span>}
     </div>
   )
 }

@@ -1,37 +1,39 @@
 @import "tailwindcss";
 
-/* Paleta de Rutix. */
+/* Sistema visual de Rutix — logística moderna, alto contraste y modo oscuro nativo. */
 :root {
   color-scheme: light dark;
-  --background: #f4f7fb;
-  --foreground: #14233a;
+  --background: #f5f8fc;
+  --foreground: #0d1b2e;
   --card: #ffffff;
   --primary: #00346e;
   --primary-foreground: #ffffff;
-  --muted: #e8eef6;
-  --muted-foreground: #4b5c74;
-  --border: #d3dce8;
-  --control: #71819a;
-  --destructive: #b3261e;
-  --success: #17683b;
-  --ring: #2f74c0;
+  --accent: #1d6fe8;
+  --muted: #ecf1f8;
+  --muted-foreground: #4c5e78;
+  --border: #dde5f0;
+  --control: #94a3b8;
+  --destructive: #c81e1e;
+  --success: #0f764a;
+  --ring: #2563eb;
   accent-color: var(--primary);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0c1523;
-    --foreground: #e7eef8;
-    --card: #142034;
-    --primary: #8dbbf0;
-    --primary-foreground: #06203f;
-    --muted: #1e2d45;
-    --muted-foreground: #a6b6cc;
-    --border: #2a3b56;
-    --control: #7f92ae;
-    --destructive: #ffb4ab;
-    --success: #8bd8a8;
-    --ring: #8dbbf0;
+    --background: #08101d;
+    --foreground: #eaf1fb;
+    --card: #101b2d;
+    --primary: #6cb2ff;
+    --primary-foreground: #051833;
+    --accent: #4c9aff;
+    --muted: #17263e;
+    --muted-foreground: #9cb0cc;
+    --border: #213452;
+    --control: #4f6485;
+    --destructive: #ff8a80;
+    --success: #6ee7b7;
+    --ring: #6cb2ff;
   }
 }
 
@@ -42,6 +44,7 @@
   --color-card: var(--card);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
@@ -53,35 +56,53 @@
 
 @layer base {
   * { @apply border-border; }
-  body { @apply bg-background text-foreground; }
-  :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
-  h1 { @apply text-2xl font-semibold tracking-tight text-balance; }
-  h2 { @apply text-lg font-semibold; }
+  body {
+    @apply bg-background text-foreground selection:bg-primary/15 selection:text-foreground;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -15%, color-mix(in oklab, var(--ring) 11%, transparent), transparent);
+    background-attachment: fixed;
+  }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  h1 { @apply text-2xl font-bold tracking-tight text-balance sm:text-3xl; }
+  h2 { @apply text-lg font-semibold tracking-tight; }
 }
 
 @layer components {
   .control {
-    @apply min-h-12 w-full rounded-md border border-control bg-card px-3 py-2 text-base;
+    @apply min-h-11 w-full rounded-xl border border-border bg-card px-3.5 py-2.5 text-base shadow-2xs transition-all placeholder:text-muted-foreground/70 hover:border-control focus:border-ring focus:ring-3 focus:ring-ring/15 focus:outline-none;
+    @apply file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/15;
   }
-  .control[aria-invalid="true"], .control:user-invalid { @apply border-2 border-destructive; }
-  .tabla { container-type: inline-size; @apply overflow-auto rounded-lg border bg-card; }
-  .tabla table { @apply w-full text-left; }
-  .tabla caption { @apply px-4 py-3 text-left text-sm text-muted-foreground; }
-  .tabla thead { @apply bg-muted text-sm; }
-  .tabla th, .tabla td { @apply px-4 py-3; }
-  .tabla tbody tr { @apply border-t; }
-  .tabla tbody th { @apply font-medium; }
+  .control[aria-invalid="true"], .control:user-invalid {
+    @apply border-destructive ring-2 ring-destructive/15;
+  }
+
+  .tabla {
+    container-type: inline-size;
+    @apply overflow-auto rounded-2xl border bg-card shadow-xs;
+  }
+  .tabla table { @apply w-full border-collapse text-left text-sm; }
+  .tabla caption { @apply border-b bg-muted/35 px-5 py-3 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase; }
+  .tabla thead { @apply border-b bg-muted/60 text-xs font-semibold tracking-wider text-muted-foreground uppercase; }
+  .tabla th, .tabla td { @apply px-5 py-3.5 align-middle; }
+  .tabla tbody tr { @apply border-t transition-colors hover:bg-muted/40; }
+  .tabla tbody tr:first-child { @apply border-t-0; }
+  .tabla tbody th { @apply font-semibold text-foreground; }
 
   /* Según el ancho de la tabla, no de la ventana. */
   @container (width < 640px) {
     .tabla table, .tabla tbody, .tabla tr, .tabla th, .tabla td, .tabla caption { display: block; }
     .tabla thead { display: none; }
-    .tabla tbody tr { padding-block: 0.5rem; }
-    .tabla th, .tabla td { padding-block: 0.25rem; }
-    .tabla td::before { content: attr(data-t) ": "; color: var(--muted-foreground); }
+    .tabla tbody tr { padding: 0.875rem 1rem; }
+    .tabla th, .tabla td { padding: 0.25rem 0; }
+    .tabla td::before {
+      content: attr(data-t) ": ";
+      font-weight: 500;
+      color: var(--muted-foreground);
+    }
   }
 }
 
 @media print {
+  body { background-image: none !important; background: #fff !important; }
   .no-imprimir { display: none !important; }
 }

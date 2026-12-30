@@ -1,3 +1,6 @@
+import { ExternalLink } from "lucide-react"
+
+import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 
 import type { Expediente } from "../types"
@@ -6,36 +9,60 @@ const nombres = { foto: "Foto del rostro", identificacion: "Identificación ofic
 
 export function DatosExpediente({ expediente: e }: { expediente: Expediente }) {
   const declara = [
-    [e.certificacion_medica, "certificado médico"], [e.carta_no_antecedentes, "carta de no antecedentes"],
-    [e.certificacion_carga, "cargas especiales"], [e.conocimiento_rutas, "rutas nacionales"],
+    [e.certificacion_medica, "certificado médico"],
+    [e.carta_no_antecedentes, "carta de no antecedentes"],
+    [e.certificacion_carga, "cargas especiales"],
+    [e.conocimiento_rutas, "rutas nacionales"],
   ].filter(([tiene]) => tiene).map(([, texto]) => texto).join(", ")
-  const datos: [string, React.ReactNode][] = [
-    ["Vehículo", `${e.vehiculo}, ${e.placa}`],
-    ["Capacidad", `${e.capacidad_toneladas} toneladas`],
-    ["Edad", `${e.edad} años`],
-    ["Licencia", `${e.tipo_licencia}, ${e.num_licencia}`],
-    ["Vence", <>{e.licencia_vence}{e.licencia_vencida && <strong className="text-destructive"> (vencida)</strong>}</>],
-    ["Experiencia", `${e.anos_experiencia} años`],
-    ["Declara tener", declara || "Nada marcado"],
+
+  const datos: { etiqueta: string; valor: React.ReactNode }[] = [
+    { etiqueta: "Vehículo", valor: `${e.vehiculo} · ${e.placa}` },
+    { etiqueta: "Capacidad", valor: `${e.capacidad_toneladas} toneladas` },
+    { etiqueta: "Edad", valor: `${e.edad} años` },
+    { etiqueta: "Licencia", valor: `${e.tipo_licencia} · ${e.num_licencia}` },
+    {
+      etiqueta: "Vigencia",
+      valor: (
+        <span className="inline-flex items-center gap-2">
+          <span>{e.licencia_vence}</span>
+          {e.licencia_vencida && <Badge tono="peligro">Vencida</Badge>}
+        </span>
+      ),
+    },
+    { etiqueta: "Experiencia", valor: `${e.anos_experiencia} años` },
+    { etiqueta: "Declara tener", valor: declara || "Nada marcado" },
   ]
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
       <Card>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3">
-          {datos.map(([k, v]) => <div key={k} className="contents"><dt className="text-muted-foreground">{k}</dt><dd className="min-w-0 break-words">{v}</dd></div>)}
+        <h2 className="text-base">Ficha del operador</h2>
+        <dl className="grid grid-cols-1 gap-y-3 border-t pt-4 text-sm sm:grid-cols-[130px_1fr] sm:gap-x-6">
+          {datos.map(({ etiqueta, valor }) => (
+            <div key={etiqueta} className="contents">
+              <dt className="font-medium text-muted-foreground">{etiqueta}</dt>
+              <dd className="min-w-0 break-words font-medium">{valor}</dd>
+            </div>
+          ))}
         </dl>
       </Card>
-      <ul className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">{e.documentos.map((d) => (
-        <li key={d.tipo}><figure className="rounded-lg border bg-card p-3">
-          <figcaption className="mb-2 font-medium">{nombres[d.tipo]}</figcaption>
-          <a href={d.url} target="_blank" rel="noreferrer">
-            {/* Requiere la sesión, así que no pasa por el optimizador de imágenes. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={d.url} alt={`${nombres[d.tipo]}, abrir en grande`} className="max-h-72 w-full rounded-md object-contain" />
-          </a>
-        </figure></li>
-      ))}</ul>
+
+      <ul className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+        {e.documentos.map((d) => (
+          <li key={d.tipo}>
+            <figure className="overflow-hidden rounded-2xl border bg-card p-4 shadow-xs">
+              <figcaption className="mb-2.5 flex items-center justify-between text-sm font-semibold">
+                <span>{nombres[d.tipo]}</span>
+                <ExternalLink aria-hidden="true" className="size-3.5 text-muted-foreground" />
+              </figcaption>
+              <a href={d.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border bg-muted/30">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={d.url} alt={`${nombres[d.tipo]}, abrir en grande`} className="max-h-72 w-full object-contain" />
+              </a>
+            </figure>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
