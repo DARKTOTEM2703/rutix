@@ -68,7 +68,7 @@ El costo, el estado, el pago y el rol nunca se toman de un formulario.
 
 ## Varias empresas (en desarrollo)
 
-`php artisan empresa:crear slug "Nombre"` crea el esquema y el usuario de una empresa; `empresa:migrar` actualiza todas. El plan está en [`docs/plan-multiempresa.md`](../docs/plan-multiempresa.md).
+Con `EMPRESAS_DOMINIO`, `acme.dominio` entra a la empresa acme. `php artisan empresa:crear slug "Nombre"` crea el esquema y el usuario de una empresa; `empresa:migrar` actualiza todas. El plan está en [`docs/plan-multiempresa.md`](../docs/plan-multiempresa.md).
 
 ## Importar los datos anteriores
 

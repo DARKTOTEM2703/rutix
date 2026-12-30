@@ -2,6 +2,7 @@
 
 use App\Middleware\CabecerasSeguridad;
 use App\Middleware\CuentaActiva;
+use App\Middleware\IdentificarEmpresa;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(CabecerasSeguridad::class);
+        // Antes de la sesión: cada empresa guarda las suyas en su esquema.
+        $middleware->append(IdentificarEmpresa::class);
         $middleware->appendToGroup('web', CuentaActiva::class);
         $middleware->redirectGuestsTo(fn () => config('app.frontend_url').'/entrar');
         $middleware->redirectUsersTo(fn () => config('app.frontend_url').'/panel');

@@ -39,6 +39,13 @@ return [
             'serialize' => false,
         ],
 
+        // Contadores comunes a todas las empresas: siempre en la conexión central.
+        'central' => [
+            'driver' => 'database',
+            'connection' => env('DB_CONNECTION', 'pgsql'),
+            'table' => 'cache',
+        ],
+
         'database' => [
             'driver' => 'database',
             'connection' => env('DB_CACHE_CONNECTION'),

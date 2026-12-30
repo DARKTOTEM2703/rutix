@@ -75,9 +75,22 @@ class AsistenteService
         foreach ([...$topes, "asistente:{$dia}" => config('asistente.mensajes_por_dia')] as $clave => $tope) {
             Cache::add($clave, 0, now()->addDay());
             if (Cache::increment($clave) > $tope) {
-                throw new ReglaDeNegocio('El asistente llegó a su límite de hoy. Revisa las preguntas frecuentes o vuelve mañana.');
+                $this->sinCupo();
             }
         }
+
+        if ($almacen = config('asistente.almacen_global')) {
+            $comun = Cache::store($almacen);
+            $comun->add("asistente:{$dia}:empresas", 0, now()->addDay());
+            if ($comun->increment("asistente:{$dia}:empresas") > config('asistente.mensajes_por_dia')) {
+                $this->sinCupo();
+            }
+        }
+    }
+
+    private function sinCupo(): never
+    {
+        throw new ReglaDeNegocio('El asistente llegó a su límite de hoy. Revisa las preguntas frecuentes o vuelve mañana.');
     }
 
     /**

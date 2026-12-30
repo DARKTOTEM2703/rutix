@@ -11,15 +11,13 @@ use App\Integrations\ModeloLenguaje;
 use App\Integrations\PasarelaPago;
 use App\Integrations\PasarelaStripe;
 use App\Models\User;
+use App\Services\Limitadores;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
-use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Request;
 use Illuminate\Queue\Connectors\ConnectorInterface;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -65,11 +63,6 @@ class AppServiceProvider extends ServiceProvider
             'verification.verify', now()->addHour(), ['id' => $u->id, 'hash' => sha1($u->getEmailForVerification())], absolute: false,
         ));
 
-        RateLimiter::for('api', fn (Request $r) => Limit::perMinute(180)->by((string) ($r->user()->id ?? $r->ip())));
-        RateLimiter::for('correo', fn (Request $r) => Limit::perMinute(3)->by((string) ($r->user()->id ?? $r->ip())));
-        RateLimiter::for('registro', fn (Request $r) => Limit::perMinute(5)->by((string) $r->ip()));
-        RateLimiter::for('rastreo', fn (Request $r) => Limit::perMinute(30)->by((string) $r->ip()));
-        RateLimiter::for('asistente', fn (Request $r) => Limit::perMinute(6)->by((string) ($r->user()->id ?? $r->ip())));
-        RateLimiter::for('cotizar', fn (Request $r) => Limit::perMinute(10)->by((string) $r->user()?->id));
+        Limitadores::registrar();
     }
 }
