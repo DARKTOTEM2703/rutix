@@ -11,12 +11,13 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
-import { useSesion } from "../hooks/use-sesion"
+import { useOlvidarDatos, useSesion } from "../hooks/use-sesion"
 import { registrarCuenta } from "../services/cuenta.service"
 import { IconoGoogle } from "./formulario-entrar"
 
 export function FormularioRegistro({ inicial }: { inicial: "cliente" | "repartidor" }) {
   const router = useRouter()
+  const olvidarDatos = useOlvidarDatos()
   const { usuario, google, recargar } = useSesion()
   const [tipo, setTipo] = useState(inicial)
 
@@ -40,6 +41,7 @@ export function FormularioRegistro({ inicial }: { inicial: "cliente" | "repartid
           anchoCompleto
           alEnviar={async (d) => {
             await registrarCuenta(d)
+            await olvidarDatos()
             await recargar()
             router.push("/panel")
           }}

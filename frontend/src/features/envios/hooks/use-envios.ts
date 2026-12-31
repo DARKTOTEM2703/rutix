@@ -8,7 +8,7 @@ import { rutaEnvio } from "../services/envio.service"
 import type { DetalleEnvio, Envio, TotalEstado } from "../types"
 
 export const useEnvios = (filtros: string) =>
-  useSWR<Pagina<Envio>>(`/api/envios?${filtros}`, api, { keepPreviousData: true })
+  useSWR<Pagina<Envio>>(`/api/envios?${filtros}`, api)
 
 /** Con `esperarPago` consulta cada 3 s hasta que la pasarela confirme el cobro. */
 export const useEnvio = (numero: string, esperarPago: boolean) =>

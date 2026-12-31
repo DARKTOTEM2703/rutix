@@ -9,7 +9,7 @@ import { Cargando, Fallo } from "@/components/common/estado-carga"
 import { Badge, tonoEstadoEnvio, tonoEstadoPago } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { confirmarPago } from "@/features/pagos/services/pago.service"
-import { fechaHora, pesos } from "@/lib/formato"
+import { fecha, fechaHora, pesos } from "@/lib/formato"
 
 import { useEnvio } from "../hooks/use-envios"
 import { etiquetasPago } from "../types"
@@ -52,6 +52,7 @@ export function DetalleEnvio() {
     { etiqueta: "Paquete", valor: `${nombresTipo[e.tipo_paquete] ?? e.tipo_paquete} · ${e.peso_kg} kg` },
     { etiqueta: "Contenido", valor: e.descripcion },
     { etiqueta: "Notas", valor: e.notas },
+    { etiqueta: "Entrega deseada", valor: e.fecha_entrega && fecha(e.fecha_entrega) },
     { etiqueta: "Repartidor", valor: e.repartidor?.name ?? "Sin asignar" },
     { etiqueta: "Costo", valor: <span className="font-bold tabular-nums">{pesos(e.costo_centavos)}</span> },
     {

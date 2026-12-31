@@ -10,7 +10,7 @@ import { Campo, Formulario } from "@/components/common/formulario"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 
-import { useSesion } from "../hooks/use-sesion"
+import { useOlvidarDatos, useSesion } from "../hooks/use-sesion"
 import { iniciarSesion } from "../services/sesion.service"
 
 export function IconoGoogle() {
@@ -26,6 +26,7 @@ export function IconoGoogle() {
 
 export function FormularioEntrar({ aviso, volver }: { aviso?: string; volver?: string }) {
   const router = useRouter()
+  const olvidarDatos = useOlvidarDatos()
   const { usuario, google, recargar } = useSesion()
 
   useEffect(() => {
@@ -74,6 +75,7 @@ export function FormularioEntrar({ aviso, volver }: { aviso?: string; volver?: s
           anchoCompleto
           alEnviar={async (d) => {
             await iniciarSesion(d)
+            await olvidarDatos()
             await recargar()
             if (!volver) router.push("/panel")
           }}
