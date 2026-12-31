@@ -76,7 +76,7 @@ class Envio extends Model
 
         $query->where(fn (Builder $q) => $q
             ->where('cliente_id', $usuario->id)
-            ->orWhere('repartidor_id', $usuario->id));
+            ->when($usuario->esRepartidorActivo(), fn (Builder $r) => $r->orWhere('repartidor_id', $usuario->id)));
     }
 
     public function registrarEvento(?User $actor, ?string $nota = null): void

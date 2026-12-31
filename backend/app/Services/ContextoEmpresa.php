@@ -20,7 +20,7 @@ class ContextoEmpresa
     /** Lo que se cambia al entrar. */
     private const CLAVES = [
         'database.default', 'database.connections.empresa', 'session.driver', 'session.connection', 'session.domain',
-        'cache.default', 'queue.default', 'filesystems.disks.local.root', 'app.frontend_url', 'asistente.almacen_global',
+        'cache.default', 'queue.default', 'filesystems.disks.local.root', 'app.frontend_url', 'asistente.almacen_global', 'envios.almacen_global',
         'app.name', 'mail.from.name', 'mail.reply_to', 'envios.tarifas', 'envios.prefijo_rastreo',
         'services.google.client_id', 'services.google.redirect', 'services.stripe.secret', 'services.stripe.webhook_secret',
     ];
@@ -67,6 +67,8 @@ class ContextoEmpresa
             'app.frontend_url' => $frontend,
             // El tope de gasto del asistente es de todas las empresas juntas.
             'asistente.almacen_global' => 'central',
+            // La cuota de geocodificación también es de todas.
+            'envios.almacen_global' => 'central',
             // Pendientes: Google no admite comodines de retorno y cada empresa cobrará con su Stripe.
             // Con su nombre salen los correos y el asistente; las respuestas llegan a su correo.
             'app.name' => $empresa->nombre,

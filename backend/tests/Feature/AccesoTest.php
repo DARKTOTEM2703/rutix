@@ -10,6 +10,7 @@ use App\Notifications\VerificarCorreo;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as UsuarioGoogle;
 use Tests\TestCase;
@@ -52,6 +53,45 @@ class AccesoTest extends TestCase
         $this->postJson('/api/sesion', ['email' => $u->email, 'password' => 'password'], ['X-Forwarded-For' => '9.9.9.99'])->assertStatus(429);
     }
 
+    private function bloquearCuenta(string $email): void
+    {
+        for ($i = 1; $i <= 20; $i++) {
+            $this->postJson('/api/sesion', ['email' => $email, 'password' => 'mala'], ['X-Forwarded-For' => "9.9.9.{$i}"]);
+        }
+    }
+
+    public function test_un_dispositivo_conocido_entra_aunque_otros_bloqueen_la_cuenta(): void
+    {
+        $u = $this->usuario();
+        $datos = ['email' => $u->email, 'password' => 'password'];
+        $marca = (string) $this->postJson('/api/sesion', $datos)->assertOk()->getCookie('dispositivo')?->getValue();
+        $this->deleteJson('/api/sesion')->assertNoContent();
+        $this->bloquearCuenta($u->email);
+
+        $this->postJson('/api/sesion', $datos)->assertStatus(429);
+        $this->withCredentials()->withCookie('dispositivo', 'otra')->postJson('/api/sesion', $datos)->assertStatus(429);
+        $this->withCookie('dispositivo', $marca)->postJson('/api/sesion', $datos)->assertOk();
+    }
+
+    public function test_la_marca_de_dispositivo_caduca_al_cambiar_la_contrasena(): void
+    {
+        $u = $this->usuario();
+        $marca = (string) $this->postJson('/api/sesion', ['email' => $u->email, 'password' => 'password'])->getCookie('dispositivo')?->getValue();
+        $this->deleteJson('/api/sesion')->assertNoContent();
+        $u->forceFill(['password' => 'otraClave456'])->save();
+        $this->bloquearCuenta($u->email);
+        $this->withCredentials()->withCookie('dispositivo', $marca)->postJson('/api/sesion', ['email' => $u->email, 'password' => 'otraClave456'])->assertStatus(429);
+    }
+
+    public function test_restablecer_la_contrasena_quita_el_bloqueo_por_cuenta(): void
+    {
+        $u = $this->usuario();
+        $this->bloquearCuenta($u->email);
+        $token = Password::createToken($u);
+        $this->postJson('/api/contrasena/restablecer', ['email' => $u->email, 'token' => $token, 'password' => 'otraClave456', 'password_confirmation' => 'otraClave456'])->assertOk();
+        $this->postJson('/api/sesion', ['email' => $u->email, 'password' => 'otraClave456'])->assertOk();
+    }
+
     public function test_cuenta_suspendida_no_entra_y_pierde_la_sesion_abierta(): void
     {
         $u = $this->usuario();
@@ -78,6 +118,12 @@ class AccesoTest extends TestCase
         $this->assertStringStartsWith('http://localhost:3000/api/correo/verificar/', $enlace);
         $ruta = substr($enlace, strlen('http://localhost:3000'));
         $this->get($ruta.'x')->assertForbidden();
+        // Sin la sesión de la cuenta, o con la de otra, abrir el enlace no verifica nada.
+        auth()->logout();
+        $this->get($ruta)->assertRedirect('http://localhost:3000/entrar?'.http_build_query(['volver' => $ruta]));
+        $this->actingAs($this->usuario())->get($ruta)->assertForbidden();
+        $this->assertFalse($u->refresh()->hasVerifiedEmail());
+        $this->actingAs($u);
         $this->get($ruta)->assertRedirect('http://localhost:3000/panel?correo=verificado');
         $this->assertTrue($u->refresh()->hasVerifiedEmail());
     }

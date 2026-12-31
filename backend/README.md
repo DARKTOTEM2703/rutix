@@ -97,7 +97,7 @@ Cada una se activa al llenar sus variables en `.env`:
 |---|---|---|
 | Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | URI de retorno: `{FRONTEND_URL}/api/auth/google/callback` |
 | Stripe | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Webhook: `{FRONTEND_URL}/webhooks/stripe`, evento `checkout.session.completed` |
-| LocationIQ | `LOCATIONIQ_API_KEY` | Sin clave no se puede cotizar ni registrar envíos |
+| LocationIQ | `LOCATIONIQ_API_KEY` | Sin clave no se puede cotizar ni registrar envíos. Topes diarios: `DISTANCIAS_DIA_*` |
 | Asistente (Gemini) | `ASISTENTE_PROYECTO` | Credenciales por defecto de Google Cloud. Vacío: apagado |
 | Correo | `MAIL_*` | Con `MAIL_MAILER=log` los correos quedan en `storage/logs` |
 

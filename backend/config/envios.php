@@ -5,6 +5,15 @@ return [
     'pin_intentos_maximos' => 5,
     'salidas_a_ruta_por_dia' => 3,
 
+    // Rutas nuevas (no guardadas en caché) que se consultan por día; cada una gasta dos geocodificaciones.
+    'consultas_distancia' => [
+        'usuario' => (int) env('DISTANCIAS_DIA_USUARIO', 100),
+        'ip' => (int) env('DISTANCIAS_DIA_IP', 200),
+        'total' => (int) env('DISTANCIAS_DIA_TOTAL', 2000),
+    ],
+    // Con varias empresas, almacén donde se cuentan los topes comunes.
+    'almacen_global' => null,
+
     // Tarifas en pesos.
     'tarifas' => [
         'base' => 50,

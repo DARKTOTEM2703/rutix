@@ -24,13 +24,16 @@ export function IconoGoogle() {
   )
 }
 
-export function FormularioEntrar({ aviso }: { aviso?: string }) {
+export function FormularioEntrar({ aviso, volver }: { aviso?: string; volver?: string }) {
   const router = useRouter()
   const { usuario, google, recargar } = useSesion()
 
   useEffect(() => {
-    if (usuario) router.replace("/panel")
-  }, [usuario, router])
+    if (!usuario) return
+    // Navegación completa: el enlace lo atiende la API, no una página.
+    if (volver) window.location.assign(volver)
+    else router.replace("/panel")
+  }, [usuario, volver, router])
 
   return (
     <div className="mx-auto max-w-md py-4">
@@ -72,7 +75,7 @@ export function FormularioEntrar({ aviso }: { aviso?: string }) {
           alEnviar={async (d) => {
             await iniciarSesion(d)
             await recargar()
-            router.push("/panel")
+            if (!volver) router.push("/panel")
           }}
         >
           <Campo nombre="email" etiqueta="Correo electrónico" type="email" placeholder="nombre@correo.com" autoComplete="username" autoCapitalize="none" spellCheck={false} required />

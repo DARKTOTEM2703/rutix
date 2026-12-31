@@ -6,6 +6,7 @@ use App\Enums\EstadoCuenta;
 use App\Enums\Rol;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -14,6 +15,8 @@ use Laravel\Socialite\Contracts\User as UsuarioGoogle;
 /** Acceso con contraseña o con Google. */
 class SesionService
 {
+    private const COOKIE_DISPOSITIVO = 'dispositivo';
+
     public function __construct(private readonly CuentaService $cuentas) {}
 
     /** @throws ValidationException */
@@ -24,8 +27,11 @@ class SesionService
         $limites = [
             "login:{$email}|{$ip}" => [5, 60],
             "login-ip:{$ip}" => [30, 60],
-            "login-cuenta:{$email}" => [20, 900],
         ];
+        // En un navegador donde la cuenta ya entró no aplica: así otros no pueden dejar fuera a su dueño.
+        if (! $this->dispositivoConocido($email)) {
+            $limites["login-cuenta:{$email}"] = [20, 900];
+        }
 
         foreach ($limites as $clave => [$maximo]) {
             if (RateLimiter::tooManyAttempts($clave, $maximo)) {
@@ -45,6 +51,24 @@ class SesionService
 
         RateLimiter::clear("login:{$email}|{$ip}");
         RateLimiter::clear("login-cuenta:{$email}");
+        // Cookie cifrada, HttpOnly, por 90 días; deja de servir al cambiar la contraseña.
+        Cookie::queue(self::COOKIE_DISPOSITIVO, $this->marcaDe($email, (string) Auth::user()?->getAuthPassword()), 60 * 24 * 90);
+    }
+
+    private function dispositivoConocido(string $email): bool
+    {
+        $marca = request()->cookie(self::COOKIE_DISPOSITIVO);
+        if (! is_string($marca)) {
+            return false;
+        }
+        $password = User::query()->where('email', $email)->value('password');
+
+        return $password !== null && hash_equals($this->marcaDe($email, (string) $password), $marca);
+    }
+
+    private function marcaDe(string $email, string $password): string
+    {
+        return hash_hmac('sha256', "{$email}|{$password}", (string) config('app.key'));
     }
 
     /**

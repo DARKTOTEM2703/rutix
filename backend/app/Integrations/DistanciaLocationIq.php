@@ -2,6 +2,7 @@
 
 namespace App\Integrations;
 
+use App\Services\CupoDistancias;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -10,7 +11,7 @@ use Throwable;
 /** La clave se usa solo en el servidor; nunca llega al navegador. */
 class DistanciaLocationIq implements CalculadorDistancia
 {
-    public function __construct(private readonly ?string $clave) {}
+    public function __construct(private readonly ?string $clave, private readonly CupoDistancias $cupo) {}
 
     public function kilometros(string $origen, string $destino): ?float
     {
@@ -22,6 +23,9 @@ class DistanciaLocationIq implements CalculadorDistancia
         $guardada = Cache::get($cache);
         if (is_numeric($guardada)) {
             return (float) $guardada;
+        }
+        if (! $this->cupo->consumir()) {
+            return null;
         }
 
         try {

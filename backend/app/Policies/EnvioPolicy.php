@@ -14,7 +14,7 @@ class EnvioPolicy
         return $user->can('envios.ver_todos')
             || $user->can('bodega.inventario')
             || $envio->cliente_id === $user->id
-            || $envio->repartidor_id === $user->id;
+            || $this->esSuRepartidor($user, $envio);
     }
 
     public function create(User $user): bool

@@ -120,4 +120,18 @@ class ExpedienteTest extends TestCase
         $e = Envio::factory()->create();
         $this->postJson("/api/envios/{$e->numero_rastreo}/repartidor", ['repartidor_id' => $u->id])->assertStatus(422);
     }
+
+    public function test_sin_aprobacion_vigente_deja_de_ver_los_envios_asignados(): void
+    {
+        $r = $this->usuario(Rol::Repartidor);
+        $e = Envio::factory()->create();
+        $e->forceFill(['repartidor_id' => $r->id])->save();
+        $this->actingAs($r)->getJson("/api/envios/{$e->numero_rastreo}")->assertOk();
+        $this->assertCount(1, $this->getJson('/api/envios')->json('data'));
+
+        $r->repartidor->forceFill(['estado' => EstadoCuenta::Pendiente])->save();
+        $this->actingAs($r->fresh())->getJson("/api/envios/{$e->numero_rastreo}")->assertForbidden();
+        $this->getJson("/api/envios/{$e->numero_rastreo}/imagen")->assertForbidden();
+        $this->assertCount(0, $this->getJson('/api/envios')->json('data'));
+    }
 }

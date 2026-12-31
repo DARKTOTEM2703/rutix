@@ -25,12 +25,13 @@ class AsistenteService
     }
 
     /** @param list<array{rol: string, texto: string}> $historial Mensajes anteriores, ya validados */
-    public function preguntar(?User $usuario, string $quien, string $mensaje, array $historial): string
+    public function preguntar(?User $usuario, string $quien, string $mensaje, array $historial, ?string $ip = null): string
     {
         if (! self::disponible()) {
             throw new ReglaDeNegocio('El asistente no está disponible por ahora.');
         }
-        $this->contar($quien, $usuario === null);
+        // Sin correo confirmado, una cuenta usa el cupo de anónimos.
+        $this->contar($quien, ! $usuario?->hasVerifiedEmail(), $ip);
 
         $contenidos = array_map(fn (array $m) => [
             'role' => $m['rol'] === 'asistente' ? 'model' : 'user', 'parts' => [['text' => $m['texto']]],
@@ -65,24 +66,29 @@ class AsistenteService
     }
 
     /** Topes diarios: protegen el gasto aunque alguien use muchas cuentas o direcciones. */
-    private function contar(string $quien, bool $anonimo): void
+    private function contar(string $quien, bool $anonimo, ?string $ip): void
     {
         $dia = now('America/Mexico_City')->toDateString();
-        $topes = ["asistente:{$dia}:{$quien}" => config('asistente.mensajes_por_persona')];
+        // Con varias empresas, lo que es de todas se cuenta en el almacén común y cada una tiene su propio tope.
+        $almacen = config('asistente.almacen_global');
+        $local = Cache::store();
+        $comun = Cache::store($almacen);
+
+        $topes = [
+            [$local, "asistente:{$dia}:{$quien}", config('asistente.mensajes_por_persona')],
+            [$comun, "asistente:{$dia}:red:{$ip}", config('asistente.mensajes_por_ip')],
+        ];
         if ($anonimo) {
-            $topes["asistente:{$dia}:anonimos"] = config('asistente.mensajes_anonimos_por_dia');
+            $topes[] = [$local, "asistente:{$dia}:anonimos", config('asistente.mensajes_anonimos_por_dia')];
         }
-        foreach ([...$topes, "asistente:{$dia}" => config('asistente.mensajes_por_dia')] as $clave => $tope) {
-            Cache::add($clave, 0, now()->addDay());
-            if (Cache::increment($clave) > $tope) {
-                $this->sinCupo();
-            }
+        $topes[] = [$local, "asistente:{$dia}", config($almacen ? 'asistente.mensajes_por_empresa' : 'asistente.mensajes_por_dia')];
+        if ($almacen) {
+            $topes[] = [$comun, "asistente:{$dia}:empresas", config('asistente.mensajes_por_dia')];
         }
 
-        if ($almacen = config('asistente.almacen_global')) {
-            $comun = Cache::store($almacen);
-            $comun->add("asistente:{$dia}:empresas", 0, now()->addDay());
-            if ($comun->increment("asistente:{$dia}:empresas") > config('asistente.mensajes_por_dia')) {
+        foreach ($topes as [$cache, $clave, $tope]) {
+            $cache->add($clave, 0, now()->addDay());
+            if ($cache->increment($clave) > $tope) {
                 $this->sinCupo();
             }
         }

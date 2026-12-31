@@ -6,6 +6,7 @@ use App\Enums\EstadoEnvio;
 use App\Enums\Rol;
 use App\Integrations\ModeloLenguaje;
 use App\Models\Envio;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -119,5 +120,31 @@ class AsistenteTest extends TestCase
         $this->postJson('/api/asistente', ['mensaje' => 'hola'])->assertOk();
         $this->postJson('/api/asistente', ['mensaje' => 'hola'])->assertStatus(422);
         $this->actingAs($this->usuario())->postJson('/api/asistente', ['mensaje' => 'hola'])->assertOk();
+    }
+
+    public function test_las_cuentas_sin_correo_confirmado_usan_el_cupo_anonimo(): void
+    {
+        $this->modelo([[['text' => 'a']], [['text' => 'b']]]);
+        config(['asistente.mensajes_anonimos_por_dia' => 1]);
+        $this->actingAs(User::factory()->unverified()->create())->postJson('/api/asistente', ['mensaje' => 'hola'])->assertOk();
+        $this->actingAs(User::factory()->unverified()->create())->postJson('/api/asistente', ['mensaje' => 'hola'])->assertStatus(422);
+        $this->actingAs($this->usuario())->postJson('/api/asistente', ['mensaje' => 'hola'])->assertOk();
+    }
+
+    public function test_varias_cuentas_de_una_misma_ip_comparten_tope(): void
+    {
+        $this->modelo([[['text' => 'a']], [['text' => 'b']]]);
+        config(['asistente.mensajes_por_ip' => 1]);
+        $this->actingAs($this->usuario())->postJson('/api/asistente', ['mensaje' => 'hola'])->assertOk();
+        $this->actingAs($this->usuario())->postJson('/api/asistente', ['mensaje' => 'hola'])->assertStatus(422);
+        $this->assertCount(1, $this->recibido);
+    }
+
+    public function test_con_varias_empresas_cada_una_tiene_su_tope(): void
+    {
+        $this->modelo([[['text' => 'a']], [['text' => 'b']]]);
+        config(['asistente.almacen_global' => 'array', 'asistente.mensajes_por_empresa' => 1]);
+        $this->actingAs($this->usuario())->postJson('/api/asistente', ['mensaje' => 'hola'])->assertOk();
+        $this->actingAs($this->usuario())->postJson('/api/asistente', ['mensaje' => 'hola'])->assertStatus(422);
     }
 }
