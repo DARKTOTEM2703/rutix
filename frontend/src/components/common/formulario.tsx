@@ -25,6 +25,8 @@ export function Formulario({ alEnviar, boton, children, extra, limpiar, classNam
   const [errores, setErrores] = useState<Record<string, string[]>>({})
   const [mensaje, setMensaje] = useState<{ texto: string; error: boolean } | null>(null)
   const [enviando, setEnviando] = useState(false)
+  // Un segundo botón de envío (p. ej. «Calcular costo») no debe lanzar otra petición ni liberar el primero.
+  const ocupado = useRef(false)
 
   return (
     <form
@@ -32,6 +34,8 @@ export function Formulario({ alEnviar, boton, children, extra, limpiar, classNam
       className={cn("flex flex-col gap-5", className)}
       onSubmit={async (e) => {
         e.preventDefault()
+        if (ocupado.current) return
+        ocupado.current = true
         const pulsado = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ?? null
         setEnviando(true)
         setErrores({})
@@ -48,6 +52,7 @@ export function Formulario({ alEnviar, boton, children, extra, limpiar, classNam
           if (campo instanceof HTMLElement) campo.focus()
           else setMensaje({ texto: f.message, error: true })
         } finally {
+          ocupado.current = false
           setEnviando(false)
         }
       }}

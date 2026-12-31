@@ -1,6 +1,6 @@
 "use client"
 
-import useSWR from "swr"
+import useSWR, { useSWRConfig } from "swr"
 
 import { api } from "@/lib/api"
 import type { Marca } from "@/features/empresa/types"
@@ -12,4 +12,10 @@ export function useSesion() {
   const usuario = data?.usuario ?? null
 
   return { usuario, google: data?.google ?? false, asistente: data?.asistente ?? false, marca: data?.marca, cargando: !data && !error, error, recargar: mutate, puede: (permiso: string) => usuario?.permisos?.includes(permiso) ?? false }
+}
+
+/** Al entrar con otra cuenta en la misma pestaña, nada de la anterior debe quedar en caché. */
+export function useOlvidarDatos() {
+  const { mutate } = useSWRConfig()
+  return () => mutate((clave) => clave !== "/api/sesion", undefined, { revalidate: false })
 }

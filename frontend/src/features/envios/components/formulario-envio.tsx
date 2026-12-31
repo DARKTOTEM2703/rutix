@@ -49,6 +49,8 @@ export function FormularioEnvio() {
           }
           const { data } = await crearEnvio(d)
           router.push(`/envios/${data.numero}`)
+          // El formulario sigue bloqueado hasta salir de la página: otro clic crearía el envío dos veces.
+          await new Promise<never>(() => {})
         }}
       >
         <div className="grid items-start gap-6 lg:grid-cols-2">

@@ -10,6 +10,7 @@ use App\Notifications\EnvioActualizado;
 use App\Notifications\PinDeEntrega;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -199,5 +200,15 @@ class EnvioTest extends TestCase
         $this->travel(1)->days();
         $this->postJson("$url/estado", ['estado' => 'en_ruta'])->assertNoContent();
         $this->getJson('/api/envios/NO-EXISTE')->assertNotFound()->assertExactJson(['message' => 'No encontramos lo que buscas.']);
+    }
+
+    public function test_la_entrega_deseada_se_valida_con_la_fecha_de_mexico(): void
+    {
+        // 30 de diciembre, 23:00 en Ciudad de México; en UTC ya es 31.
+        $this->travelTo(Carbon::parse('2026-12-31 05:00:00', 'UTC'));
+        $this->actingAs($this->usuario());
+
+        $this->postJson('/api/envios', [...$this->datos(), 'fecha_entrega' => '2026-12-29'])->assertJsonValidationErrors('fecha_entrega');
+        $this->postJson('/api/envios', [...$this->datos(), 'fecha_entrega' => '2026-12-30'])->assertCreated();
     }
 }
