@@ -25,7 +25,7 @@ class GuardarEnvioRequest extends FormRequest
             'destino' => ['required', 'string', 'min:10', 'max:500', 'different:origen'],
             'descripcion' => ['required', 'string', 'max:1000'],
             'notas' => ['nullable', 'string', 'max:1000'],
-            'fecha_entrega' => ['nullable', 'date', 'after_or_equal:today'],
+            'fecha_entrega' => ['nullable', 'date', 'after_or_equal:'.now('America/Mexico_City')->toDateString()],
             'tipo_paquete' => ['required', Rule::enum(TipoPaquete::class)],
             'peso_kg' => ['required', 'numeric', 'min:0.1', 'max:30000'],
             'valor_declarado' => ['required', 'numeric', 'min:0', 'max:10000000'],

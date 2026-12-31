@@ -24,7 +24,7 @@ class RegistroRequest extends FormRequest
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'confirmed', Password::defaults()],
-            'telefono' => [$repartidor, 'nullable', 'string', 'max:20'],
+            'telefono' => [$repartidor, 'nullable', 'string', 'max:20', 'regex:/^[0-9+() \-]{7,20}$/'],
             'vehiculo' => [$repartidor, 'nullable', 'string', 'max:50'],
             'placa' => [$repartidor, 'nullable', 'string', 'max:20'],
         ];

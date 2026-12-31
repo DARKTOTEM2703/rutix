@@ -18,6 +18,9 @@ use App\Controllers\StripeWebhookController;
 use App\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
+// Un identificador no numérico o fuera de rango debe dar 404, no un error de la base.
+Route::pattern('usuario', '[0-9]{1,18}');
+
 Route::post('webhooks/stripe', StripeWebhookController::class)->name('webhooks.stripe');
 
 // API de la interfaz. Usa el grupo `web` a propósito: sesión en cookie HttpOnly y protección CSRF,

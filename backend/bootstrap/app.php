@@ -26,8 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->preventRequestForgery(except: ['webhooks/stripe']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Sin nombres de clases internas en la respuesta.
-        $exceptions->render(fn (NotFoundHttpException $e, Request $request) => $request->is('api/*') && $e->getPrevious() instanceof ModelNotFoundException
+        // Sin nombres de clases internas ni rutas en la respuesta.
+        $exceptions->render(fn (NotFoundHttpException $e, Request $request) => $request->is('api/*') && ($e->getPrevious() instanceof ModelNotFoundException || $request->route() === null)
             ? response()->json(['message' => 'No encontramos lo que buscas.'], 404) : null);
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

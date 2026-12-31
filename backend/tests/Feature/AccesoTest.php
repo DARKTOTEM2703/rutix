@@ -268,4 +268,19 @@ class AccesoTest extends TestCase
         $this->assertSame([], $ids('buscar=yuc-77&estado=activo'));
         $this->getJson('/api/usuarios?estado=otro')->assertStatus(422);
     }
+
+    public function test_el_registro_de_repartidor_exige_un_telefono_valido(): void
+    {
+        $this->postJson('/api/registro', ['tipo' => 'repartidor', 'name' => 'Luis', 'email' => 'luis@example.com',
+            'password' => 'clave-segura-123', 'password_confirmation' => 'clave-segura-123',
+            'telefono' => 'no tengo', 'vehiculo' => 'Moto', 'placa' => 'ABC123'])->assertJsonValidationErrors('telefono');
+    }
+
+    public function test_un_identificador_de_usuario_invalido_es_404(): void
+    {
+        $this->actingAs($this->usuario(Rol::Administrador));
+        foreach (['abc', '99999999999999999999'] as $id) {
+            $this->getJson("/api/usuarios/{$id}/expediente")->assertNotFound()->assertJsonPath('message', 'No encontramos lo que buscas.');
+        }
+    }
 }
