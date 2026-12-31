@@ -13,7 +13,7 @@ class AsistenteController extends Controller
         $usuario = $request->user();
 
         return response()->json(['respuesta' => $asistente->preguntar(
-            $usuario, $usuario ? "u{$usuario->id}" : 'ip'.$request->ip(), $request->validated('mensaje'), $request->validated('historial', []),
+            $usuario, $usuario ? "u{$usuario->id}" : 'ip'.$request->ip(), $request->validated('mensaje'), $request->validated('historial', []), $request->ip(),
         )]);
     }
 }

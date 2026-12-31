@@ -9,7 +9,12 @@ const avisos: Record<string, string> = {
   cuenta: "La cuenta no está activa.",
 }
 
-export default async function Pagina({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams
-  return <FormularioEntrar aviso={error ? avisos[error] : undefined} />
+// Solo se regresa al enlace de verificación; cualquier otro destino se ignora.
+const enlaceVerificacion = /^\/api\/correo\/verificar\/\d+\/[a-f0-9]+\?[\w=&%-]+$/
+
+export default async function Pagina({ searchParams }: { searchParams: Promise<{ error?: string; volver?: string }> }) {
+  const { error, volver } = await searchParams
+  const destino = typeof volver === "string" && enlaceVerificacion.test(volver) ? volver : undefined
+  const aviso = destino ? "Inicia sesión para confirmar tu correo." : error ? avisos[error] : undefined
+  return <FormularioEntrar aviso={aviso} volver={destino} />
 }

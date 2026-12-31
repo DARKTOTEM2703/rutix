@@ -10,6 +10,7 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 /** Alta de cuentas, verificación de correo y recuperación de contraseña. */
@@ -70,6 +71,8 @@ class CuentaService
     {
         $resultado = Password::reset([...$datos, 'email' => Str::lower($datos['email'])], function (User $usuario, string $password) {
             $this->guardarContrasena($usuario, $password);
+            // Quien recupera la cuenta no hereda el bloqueo por intentos ajenos.
+            RateLimiter::clear('login-cuenta:'.Str::lower($usuario->email));
         });
 
         return $resultado === Password::PASSWORD_RESET;

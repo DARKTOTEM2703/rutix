@@ -37,8 +37,14 @@ class CuentaController extends Controller
         return response()->noContent();
     }
 
-    public function verificar(int $id, string $hash): RedirectResponse
+    /** El enlace solo confirma con la sesión de esa misma cuenta: abrirlo sin ella no cambia nada. */
+    public function verificar(Request $request, int $id, string $hash): RedirectResponse
     {
+        if (! $request->user()) {
+            // La interfaz regresa a este enlace después de entrar.
+            return redirect()->away(config('app.frontend_url').'/entrar?'.http_build_query(['volver' => $request->getRequestUri()]));
+        }
+        abort_unless($request->user()->id === $id, 403);
         abort_unless($this->cuentas->verificarCorreo($id, $hash), 403);
 
         return redirect()->away(config('app.frontend_url').'/panel?correo=verificado');
